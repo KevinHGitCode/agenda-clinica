@@ -126,6 +126,6 @@ export default function Login({ status, canResetPassword, demo }: Props) {
 }
 
 Login.layout = {
-    title: 'Ingresa a AMIS',
+    title: 'Ingresa a Amis',
     description: 'Agenda de citas para consultorios',
 };

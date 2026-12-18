@@ -23,7 +23,7 @@ export default function AuthSimpleLayout({
                 className="hidden flex-col justify-center gap-8 bg-[#0d5c56] p-12 text-white lg:flex"
             >
                 <div>
-                    <p className="text-3xl font-bold">AMIS</p>
+                    <p className="text-3xl font-bold">Amis</p>
                     <p className="font-medium text-white/80">
                         Tu recepcionista
                     </p>

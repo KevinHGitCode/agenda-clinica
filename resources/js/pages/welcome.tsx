@@ -31,7 +31,7 @@ export default function Welcome({ demo }: { demo: boolean }) {
                 <header className="mx-auto flex w-full max-w-5xl items-center justify-between p-6">
                     <span className="flex items-center gap-2 text-lg font-bold">
                         <AppLogoIcon className="size-7 fill-current text-primary" />
-                        AMIS
+                        Amis
                         <span className="text-sm font-normal text-muted-foreground">
                             tu recepcionista
                         </span>
