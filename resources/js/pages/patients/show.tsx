@@ -46,7 +46,9 @@ export default function ShowPatient({
     // Solo el médico recibe las notas.
     const tabs = visits ? ['Datos', 'Citas', 'Notas'] : ['Datos', 'Citas'];
     const canEdit = usePage().props.auth.user.role !== 'doctor';
-    const [tab, setTab] = useState(0);
+    // La agenda enlaza directo al historial con ?tab=citas.
+    const { url } = usePage();
+    const [tab, setTab] = useState(url.includes('tab=citas') ? 1 : 0);
     const [editing, setEditing] = useState(false);
     const name = `${patient.first_name} ${patient.last_name}`;
 

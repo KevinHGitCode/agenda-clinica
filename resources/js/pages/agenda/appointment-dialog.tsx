@@ -1,8 +1,9 @@
-import { router } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import {
     CalendarClock,
     Check,
     CheckCheck,
+    History,
     TriangleAlert,
     UserCheck,
     X,
@@ -36,21 +37,7 @@ type PatientData = {
         phone: string | null;
         email: string | null;
     };
-    appointments: {
-        id: number;
-        starts_at: string;
-        service: string;
-        doctor: string;
-        status: keyof typeof statuses | 'cancelled';
-    }[];
 };
-
-const day = new Intl.DateTimeFormat('es-CO', {
-    timeZone: 'America/Bogota',
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-});
 
 function PatientRecord({ id }: { id: number }) {
     const [record, setRecord] = useState<PatientData | null>(null);
@@ -74,7 +61,7 @@ function PatientRecord({ id }: { id: number }) {
         );
     }
 
-    const { patient, appointments } = record;
+    const { patient } = record;
 
     return (
         <section
@@ -100,32 +87,11 @@ function PatientRecord({ id }: { id: number }) {
                 ))}
             </dl>
 
-            <div>
-                <h3 className="mb-1 font-medium">Citas del paciente</h3>
-                <ul className="max-h-32 divide-y overflow-y-auto">
-                    {appointments.map((a) => (
-                        <li
-                            key={a.id}
-                            className="flex items-center justify-between gap-2 py-1.5"
-                        >
-                            <span className="min-w-0">
-                                {day.format(new Date(a.starts_at))} ·{' '}
-                                {a.service}
-                                <span className="block text-muted-foreground">
-                                    {a.doctor}
-                                </span>
-                            </span>
-                            <span
-                                className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${a.status === 'cancelled' ? 'bg-muted text-muted-foreground' : statuses[a.status].color}`}
-                            >
-                                {a.status === 'cancelled'
-                                    ? 'Cancelada'
-                                    : statuses[a.status].label}
-                            </span>
-                        </li>
-                    ))}
-                </ul>
-            </div>
+            <Button asChild variant="outline" size="sm">
+                <Link href={show(id, { query: { tab: 'citas' } })}>
+                    <History /> Ver historial de citas
+                </Link>
+            </Button>
         </section>
     );
 }

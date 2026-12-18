@@ -80,6 +80,17 @@ export default function Agenda({
             (specialty === 'all' || c.specialty === specialty),
     );
     const all = visible.flatMap((c) => c.appointments);
+    // Desde este minuto se puede agendar (igual que en el servidor).
+    const cutoff =
+        date < today ? 1440 : date === today ? Math.floor(clock / 15) * 15 : 0;
+    // Cada hueco se parte en lo que ya pasó y lo que aún se puede usar.
+    const slots = (gaps: [number, number][]) =>
+        gaps
+            .flatMap(([a, b]) => [
+                { start: a, end: Math.min(b, cutoff), past: true },
+                { start: Math.max(a, cutoff), end: b, past: false },
+            ])
+            .filter((s) => s.end - s.start >= 15);
     const ranges = visible.flatMap((c) => [
         ...c.windows,
         ...c.appointments.map((a) => [a.start, a.end]),
@@ -109,7 +120,11 @@ export default function Agenda({
             Check,
             all.filter((a) => a.status === 'confirmed').length,
         ],
-        ['Libres', Clock, visible.flatMap((c) => c.gaps).length],
+        [
+            'Libres',
+            Clock,
+            visible.flatMap((c) => slots(c.gaps)).filter((s) => !s.past).length,
+        ],
         [
             'Ausentes',
             TriangleAlert,
@@ -291,19 +306,19 @@ export default function Agenda({
                                                 }}
                                             />
                                         )}
-                                        {column.gaps
-                                            .filter(([a, b]) => b - a >= 15)
-                                            .map(([start, end]) => (
+                                        {slots(column.gaps).map(
+                                            ({ start, end, past }) => (
                                                 <button
                                                     key={start}
                                                     type="button"
+                                                    disabled={past}
                                                     onClick={() =>
                                                         setBooking({
                                                             doctorId: column.id,
                                                             start,
                                                         })
                                                     }
-                                                    className="absolute inset-x-1 cursor-pointer rounded-lg border border-dashed border-primary/40 bg-primary/5 px-2 text-left text-xs text-primary hover:bg-primary/10"
+                                                    className="absolute inset-x-1 cursor-pointer overflow-hidden rounded-lg border border-dashed border-primary/40 bg-primary/5 px-2 text-left text-xs text-primary hover:bg-primary/10 disabled:cursor-default disabled:border-border disabled:bg-transparent disabled:text-muted-foreground/60"
                                                     style={{
                                                         top:
                                                             (start - from) *
@@ -314,9 +329,11 @@ export default function Agenda({
                                                             4,
                                                     }}
                                                 >
-                                                    + Libre {time(start)}
+                                                    {past ? '' : '+ '}Libre{' '}
+                                                    {time(start)}
                                                 </button>
-                                            ))}
+                                            ),
+                                        )}
                                         {column.appointments.map((a) => {
                                             const status = statuses[a.status];
                                             const Icon = status.icon;

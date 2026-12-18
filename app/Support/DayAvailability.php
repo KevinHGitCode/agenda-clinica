@@ -86,6 +86,12 @@ class DayAvailability
         return null;
     }
 
+    /** Minuto desde el que aún se puede agendar: el cuarto de hora en curso. */
+    public function cutoff(): int
+    {
+        return intdiv($this->offset(CarbonImmutable::now()), 15) * 15;
+    }
+
     /** @return list<array{int, int}> Huecos libres dentro del horario. */
     public function gaps(): array
     {
@@ -111,13 +117,13 @@ class DayAvailability
         return $gaps;
     }
 
-    /** @return list<string> Horas de inicio (cada 15 min) donde cabe la duración. */
+    /** @return list<string> Horas de inicio (cada 15 min) no pasadas donde cabe la duración. */
     public function freeStarts(int $duration): array
     {
         $starts = [];
 
         foreach ($this->gaps() as [$from, $to]) {
-            for ($t = (int) ceil($from / 15) * 15; $t + $duration <= $to; $t += 15) {
+            for ($t = (int) ceil(max($from, $this->cutoff()) / 15) * 15; $t + $duration <= $to; $t += 15) {
                 $starts[] = self::time($t);
             }
         }

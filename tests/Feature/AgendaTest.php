@@ -63,6 +63,16 @@ test('clashes, off hours, blocks and past dates are rejected', function (array $
     'past date' => [['date' => '2026-12-28'], 'date'],
 ]);
 
+test('hours that already passed cannot be booked', function () {
+    $this->travelTo('2027-01-04 15:20:00'); // 10:20 en la clínica
+    $this->actingAs($this->reception);
+
+    $this->post(route('agenda.store'), [...$this->data, 'time' => '10:00'])->assertSessionHasErrors('time');
+    expect($this->getJson(route('agenda.slots', ['doctor_id' => $this->doctor->id, 'site_id' => $this->site->id, 'date' => '2027-01-04', 'duration' => 30]))->json())
+        ->toContain('10:15')->not->toContain('08:00', '10:00');
+    $this->post(route('agenda.store'), [...$this->data, 'time' => '10:15'])->assertSessionHasNoErrors();
+});
+
 test('a doctor must offer the service and be active', function () {
     $this->actingAs($this->reception);
 

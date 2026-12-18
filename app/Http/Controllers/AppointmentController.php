@@ -60,8 +60,8 @@ class AppointmentController extends Controller
                 'name' => $doctor->user->name,
                 'specialty' => $doctor->specialty,
                 'windows' => $availability->windows,
-                // En días pasados ya no hay nada que ofrecer.
-                'gaps' => $day->toDateString() < $now->toDateString() || ! $doctor->user->active ? [] : $availability->gaps(),
+                // Las horas pasadas también van: la pantalla las muestra desactivadas.
+                'gaps' => $doctor->user->active ? $availability->gaps() : [],
                 'appointments' => $own->map(fn (Appointment $a) => [
                     'id' => $a->id,
                     'patient_id' => $a->patient_id,
@@ -208,7 +208,9 @@ class AppointmentController extends Controller
             $end = $start + $request->duration($doctor);
             $availability = new DayAvailability($doctor, $request->site(), $day, $appointment->id);
 
-            if ($problem = $availability->problem($start, $end)) {
+            $problem = $start < $availability->cutoff() ? 'Esa hora ya pasó.' : $availability->problem($start, $end);
+
+            if ($problem) {
                 throw ValidationException::withMessages(['time' => $problem]);
             }
 
