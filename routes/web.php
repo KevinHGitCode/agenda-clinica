@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\DoctorController;
+use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\SiteController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -12,6 +14,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 Route::middleware(['auth', 'verified', 'role:admin'])->group(function () {
     Route::resource('sites', SiteController::class)->only(['index', 'store', 'update']);
+    Route::resource('services', ServiceController::class)->only(['index', 'store', 'update']);
+    Route::resource('doctors', DoctorController::class)->only(['index', 'update']);
     Route::resource('users', UserController::class)->only(['index', 'store', 'update']);
     Route::patch('users/{user}/active', [UserController::class, 'toggle'])->name('users.toggle');
 });

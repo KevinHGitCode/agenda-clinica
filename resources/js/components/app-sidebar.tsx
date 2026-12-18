@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { LayoutGrid, MapPin, Users } from 'lucide-react';
+import { Clock, LayoutGrid, MapPin, Stethoscope, Users } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -13,6 +13,8 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
+import { index as doctors } from '@/routes/doctors';
+import { index as services } from '@/routes/services';
 import { index as sites } from '@/routes/sites';
 import { index as users } from '@/routes/users';
 import type { NavItem } from '@/types';
@@ -31,6 +33,8 @@ export function AppSidebar() {
     const items = isAdmin
         ? [
               ...mainNavItems,
+              { title: 'Médicos', href: doctors(), icon: Stethoscope },
+              { title: 'Servicios', href: services(), icon: Clock },
               { title: 'Sedes', href: sites(), icon: MapPin },
               { title: 'Usuarios', href: users(), icon: Users },
           ]

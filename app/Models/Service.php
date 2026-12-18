@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\Pivot;
 
+/** @property-read Pivot $pivot Solo al cargarlo desde un médico. */
 #[Fillable(['name', 'duration_minutes', 'price', 'active'])]
 class Service extends Model
 {
