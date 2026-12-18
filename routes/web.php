@@ -39,6 +39,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware('role:doctor')->group(function () {
         Route::get('consultas', [ConsultationController::class, 'index'])->name('consultations.index');
         Route::get('consultas/{appointment}', [ConsultationController::class, 'show'])->name('consultations.show');
+        Route::put('consultas/{appointment}/draft', [ConsultationController::class, 'draft'])->name('consultations.draft');
         Route::post('consultas/{appointment}', [ConsultationController::class, 'finish'])->name('consultations.finish');
     });
 

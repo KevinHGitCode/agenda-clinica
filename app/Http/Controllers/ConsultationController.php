@@ -6,6 +6,7 @@ use App\Enums\AppointmentStatus;
 use App\Models\Appointment;
 use App\Models\ClinicalNote;
 use Carbon\CarbonImmutable;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -63,19 +64,26 @@ class ConsultationController extends Controller
                     'date' => $note->appointment->starts_at->setTimezone($zone)->format('d/m/Y'),
                     'service' => $note->appointment->service->name,
                 ]),
-            // De las consultas se ve quién atendió y cuándo, con cualquier médico.
-            'history' => Appointment::with(['service', 'doctor.user'])
-                ->where('patient_id', $appointment->patient->getKey())
-                ->whereKeyNot($appointment->getKey())
-                ->where('status', AppointmentStatus::Attended)
-                ->latest('starts_at')->limit(20)->get()
-                ->map(fn (Appointment $a) => [
-                    'id' => $a->getKey(),
-                    'date' => $a->starts_at->setTimezone($zone)->format('d/m/Y'),
-                    'service' => $a->service->name,
-                    'doctor' => $a->doctor->user->name,
-                ]),
+            'writable' => $appointment->acceptsNote(),
+            'draft' => [
+                'body' => $appointment->note_draft ?? '',
+                'saved_at' => $appointment->note_draft_at?->toIso8601String(),
+            ],
         ]);
+    }
+
+    /** Autoguardado de la nota a medio escribir. Aquí se acepta todo, para no perder nada. */
+    public function draft(Request $request, Appointment $appointment): JsonResponse
+    {
+        Gate::authorize('addNote', $appointment);
+
+        $input = $request->validate(['body' => ['present', 'nullable', 'string', 'max:20000']]);
+
+        abort_unless($appointment->acceptsNote(), 409);
+
+        $appointment->forceFill(['note_draft' => $input['body'], 'note_draft_at' => now()])->save();
+
+        return response()->json(['saved_at' => $appointment->note_draft_at?->toIso8601String()]);
     }
 
     /** Guarda la nota (si la hay) y marca la cita como atendida, todo o nada. */
@@ -83,16 +91,19 @@ class ConsultationController extends Controller
     {
         Gate::authorize('setStatus', [$appointment, AppointmentStatus::Attended]);
 
-        $input = $request->validate(['body' => ['nullable', 'string', 'max:5000']], ['body.max' => 'Usa máximo :max caracteres.']);
+        $input = $request->validate(
+            ['body' => ['nullable', 'string', 'max:5000', 'not_regex:'.ClinicalNote::UNSUPPORTED]],
+            ['body.max' => 'Usa máximo :max caracteres.', 'body.not_regex' => 'La nota tiene caracteres que no se pueden guardar.'],
+        );
 
         DB::transaction(function () use ($input, $appointment) {
             $appointment = Appointment::whereKey($appointment->getKey())->lockForUpdate()->firstOrFail();
 
-            if (! in_array($appointment->status, AppointmentStatus::PENDING, true) || ! $appointment->canBeSeen()) {
+            if (! $appointment->acceptsNote()) {
                 throw ValidationException::withMessages(['body' => 'Esta cita no se puede finalizar todavía o ya se cerró.']);
             }
 
-            $appointment->update(['status' => AppointmentStatus::Attended]);
+            $appointment->forceFill(['status' => AppointmentStatus::Attended, 'note_draft' => null, 'note_draft_at' => null])->save();
 
             if (filled($input['body'] ?? null)) {
                 $note = $appointment->clinicalNotes()->make(['body' => $input['body']]);

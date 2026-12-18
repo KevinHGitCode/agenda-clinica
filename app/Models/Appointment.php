@@ -15,12 +15,17 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property CarbonImmutable $starts_at
  * @property CarbonImmutable $ends_at
  * @property AppointmentStatus $status
+ * @property string|null $note_draft
+ * @property CarbonImmutable|null $note_draft_at
  */
 #[Fillable(['patient_id', 'doctor_id', 'service_id', 'site_id', 'starts_at', 'ends_at', 'status', 'cancel_reason'])]
 class Appointment extends Model
 {
     /** @use HasFactory<AppointmentFactory> */
     use HasFactory;
+
+    /** El borrador es dato clínico: no viaja al serializar la cita. */
+    protected $hidden = ['note_draft', 'note_draft_at'];
 
     /** @return array<string, string> */
     protected function casts(): array
@@ -29,6 +34,7 @@ class Appointment extends Model
             'starts_at' => 'datetime',
             'ends_at' => 'datetime',
             'status' => AppointmentStatus::class,
+            'note_draft_at' => 'datetime',
         ];
     }
 
@@ -36,6 +42,17 @@ class Appointment extends Model
     public function canBeSeen(): bool
     {
         return in_array($this->status, [AppointmentStatus::Arrived, AppointmentStatus::Attended], true) || ! $this->starts_at->isFuture();
+    }
+
+    /** Admite la nota de la consulta: está abierta, o la cerraron sin que el médico anotara. */
+    public function acceptsNote(): bool
+    {
+        if (! $this->canBeSeen()) {
+            return false;
+        }
+
+        return in_array($this->status, AppointmentStatus::PENDING, true)
+            || ($this->status === AppointmentStatus::Attended && ! $this->clinicalNotes()->exists());
     }
 
     /** @return BelongsTo<Patient, $this> */

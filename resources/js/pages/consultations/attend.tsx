@@ -1,139 +1,136 @@
-import { Head, Link, useForm } from '@inertiajs/react';
-import { ArrowLeft, CheckCheck } from 'lucide-react';
-import ConsultationController from '@/actions/App/Http/Controllers/ConsultationController';
-import InputError from '@/components/input-error';
+import { Head, Link } from '@inertiajs/react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { index } from '@/routes/consultations';
 import { show } from '@/routes/patients';
-import { isPending, PatientHeader } from './patient';
+import { NoteSheet } from './note-sheet';
+import type { Draft } from './note-sheet';
+import { PatientHeader } from './patient';
 import type { Detail } from './patient';
 
 type Props = {
     current: Detail;
     date: string;
-    history: {
-        id: number;
-        date: string;
-        service: string;
-        doctor: string;
-    }[];
+    writable: boolean;
+    draft: Draft;
     notes: { id: number; date: string; service: string; body: string }[];
 };
 
-export default function Attend({ current, date, history, notes }: Props) {
-    const form = useForm({ body: '' });
-    const open = isPending(current.status) && current.can_be_seen;
+export default function Attend({
+    current,
+    date,
+    writable,
+    draft,
+    notes,
+}: Props) {
+    const [picked, setPicked] = useState<number | null>(null);
+    const note = notes.find((n) => n.id === picked) ?? notes[0];
 
     return (
         <>
             <Head title={`Atención de ${current.patient}`} />
 
             <div className="space-y-4 p-4 md:p-6">
-                <Button asChild variant="link" className="px-0">
-                    <Link href={index({ query: { date } })}>
-                        <ArrowLeft /> Volver a la lista
-                    </Link>
-                </Button>
+                <section
+                    aria-label="Paciente"
+                    className="rounded-xl border bg-card p-4"
+                >
+                    <PatientHeader current={current} />
+                </section>
 
-                <div className="grid items-start gap-4 lg:grid-cols-[1fr_24rem]">
+                <div className="grid items-start gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
                     <section
-                        aria-label="Atención"
-                        className="space-y-4 rounded-xl border bg-card p-4 md:p-6"
+                        aria-label="Tus notas anteriores"
+                        className="overflow-hidden rounded-xl border bg-card"
                     >
-                        <PatientHeader current={current} />
+                        <h2 className="border-b p-3 font-medium">
+                            Tus notas anteriores
+                        </h2>
+                        {notes.length === 0 ? (
+                            <p className="p-3 text-sm text-muted-foreground">
+                                Aún no has escrito notas de este paciente.
+                            </p>
+                        ) : (
+                            <div className="max-h-96 overflow-y-auto">
+                                <table className="w-full table-fixed text-left text-sm">
+                                    <thead className="sticky top-0 bg-card text-muted-foreground">
+                                        <tr className="border-b">
+                                            <th className="w-28 p-3 font-medium">
+                                                Fecha
+                                            </th>
+                                            <th className="p-3 font-medium">
+                                                Servicio
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y">
+                                        {notes.map((n) => (
+                                            <tr
+                                                key={n.id}
+                                                onClick={() => setPicked(n.id)}
+                                                className={`cursor-pointer hover:bg-accent ${n.id === note?.id ? 'bg-accent' : ''}`}
+                                            >
+                                                <td className="p-3">
+                                                    <button
+                                                        type="button"
+                                                        aria-current={
+                                                            n.id === note?.id
+                                                        }
+                                                        className="cursor-pointer font-medium"
+                                                    >
+                                                        {n.date}
+                                                    </button>
+                                                </td>
+                                                <td className="p-3">
+                                                    {n.service}
+                                                    <span className="block truncate text-muted-foreground">
+                                                        {n.body}
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        )}
+                    </section>
 
-                        <div>
-                            <h3 className="mb-2 font-medium">
-                                Tus notas anteriores
-                            </h3>
-                            {notes.length === 0 ? (
-                                <p className="text-sm text-muted-foreground">
-                                    Aún no has escrito notas de este paciente.
-                                </p>
-                            ) : (
-                                <ul className="max-h-64 space-y-2 overflow-y-auto">
-                                    {notes.map((note) => (
-                                        <li
-                                            key={note.id}
-                                            className="rounded-lg bg-muted/60 p-3 text-sm"
-                                        >
-                                            <b>
-                                                {note.date} · {note.service}
-                                            </b>
-                                            <p className="break-words whitespace-pre-wrap">
-                                                {note.body}
-                                            </p>
-                                        </li>
-                                    ))}
-                                </ul>
+                    <div className="space-y-3">
+                        <div className="flex flex-wrap items-center justify-end gap-2">
+                            <Button
+                                asChild
+                                variant="link"
+                                className="mr-auto px-0"
+                            >
+                                <Link href={show(current.patient_id)}>
+                                    Ver ficha completa
+                                </Link>
+                            </Button>
+                            <Button asChild variant="outline">
+                                <Link href={index({ query: { date } })}>
+                                    {writable ? 'Cancelar' : 'Regresar'}
+                                </Link>
+                            </Button>
+                            {writable && (
+                                <NoteSheet
+                                    key={current.id}
+                                    id={current.id}
+                                    draft={draft}
+                                />
                             )}
                         </div>
 
-                        {open && (
-                            <form
-                                onSubmit={(e) => {
-                                    e.preventDefault();
-                                    form.post(
-                                        ConsultationController.finish.url(
-                                            current.id,
-                                        ),
-                                    );
-                                }}
-                                className="space-y-2"
-                            >
-                                <label htmlFor="body" className="font-medium">
-                                    Nota de hoy
-                                </label>
-                                <textarea
-                                    id="body"
-                                    rows={10}
-                                    maxLength={5000}
-                                    value={form.data.body}
-                                    onChange={(e) =>
-                                        form.setData('body', e.target.value)
-                                    }
-                                    className="w-full rounded-md border border-input bg-transparent p-3 text-sm focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
-                                />
-                                <InputError message={form.errors.body} />
-                                <Button disabled={form.processing}>
-                                    <CheckCheck /> Guardar nota y finalizar
-                                    atención
-                                </Button>
-                            </form>
+                        {note && (
+                            <article className="rounded-xl border bg-card p-4">
+                                <h3 className="font-medium">
+                                    {note.date} · {note.service}
+                                </h3>
+                                <p className="mt-2 text-sm break-words whitespace-pre-wrap">
+                                    {note.body}
+                                </p>
+                            </article>
                         )}
-                    </section>
-
-                    <section
-                        aria-label="Consultas anteriores"
-                        className="rounded-xl border bg-card p-4"
-                    >
-                        <h2 className="mb-2 font-medium">
-                            Consultas anteriores
-                        </h2>
-                        {history.length === 0 ? (
-                            <p className="text-sm text-muted-foreground">
-                                Es su primera consulta registrada.
-                            </p>
-                        ) : (
-                            <ul className="max-h-[28rem] divide-y overflow-y-auto">
-                                {history.map((visit) => (
-                                    <li key={visit.id} className="py-2 text-sm">
-                                        <b>
-                                            {visit.date} · {visit.service}
-                                        </b>
-                                        <span className="block text-muted-foreground">
-                                            {visit.doctor}
-                                        </span>
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
-                        <Button asChild variant="link" className="px-0">
-                            <Link href={show(current.patient_id)}>
-                                Ver ficha completa
-                            </Link>
-                        </Button>
-                    </section>
+                    </div>
                 </div>
             </div>
         </>

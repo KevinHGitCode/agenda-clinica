@@ -53,7 +53,7 @@ test('time running out never marks a no show by itself', function () {
     expect($this->appointment->refresh()->status)->toBe(AppointmentStatus::Scheduled);
 });
 
-test('the attention view shows past visits with only the own notes', function () {
+test('the attention view shows only the own notes', function () {
     $patient = $this->appointment->patient_id;
     $past = ['patient_id' => $patient, 'status' => AppointmentStatus::Attended, 'starts_at' => '2027-01-04 15:00', 'ends_at' => '2027-01-04 15:30'];
     $own = Appointment::factory()->create([...$past, 'doctor_id' => $this->appointment->doctor_id]);
@@ -66,12 +66,46 @@ test('the attention view shows past visits with only the own notes', function ()
 
     $this->actingAs($this->doctor)->get(route('consultations.show', $this->appointment))
         ->assertInertia(fn ($page) => $page->component('consultations/attend')
-            ->has('history', 2)->has('notes', 1)->where('notes.0.body', 'mía'));
+            ->has('notes', 1)->where('notes.0.body', 'mía'));
 
     foreach ([$foreign->doctor->user, $this->reception, User::factory()->admin()->create()] as $user) {
         $this->actingAs($user)->get(route('consultations.show', $this->appointment))->assertForbidden();
     }
 });
+
+test('the note draft is kept on the server until the visit is finished', function () {
+    $this->appointment->update(['status' => AppointmentStatus::Arrived]);
+    $draft = route('consultations.draft', $this->appointment);
+
+    $this->actingAs($this->doctor)->putJson($draft, ['body' => 'A medias'])->assertOk()->assertJsonStructure(['saved_at']);
+    $this->get(route('consultations.show', $this->appointment))
+        ->assertInertia(fn ($page) => $page->where('draft.body', 'A medias')->where('writable', true));
+    expect($this->appointment->refresh()->toArray())->not->toHaveKey('note_draft');
+
+    foreach ([$this->reception, User::factory()->admin()->create(), Appointment::factory()->create()->doctor->user] as $user) {
+        $this->actingAs($user)->putJson($draft, ['body' => 'x'])->assertForbidden();
+    }
+
+    // Aunque recepción la cierre antes, el médico no pierde lo escrito.
+    $this->actingAs($this->reception)->patch(route('agenda.status', $this->appointment), ['status' => 'attended']);
+    $this->actingAs($this->doctor)->post(route('consultations.finish', $this->appointment), ['body' => 'Lista'])->assertSessionHasNoErrors();
+
+    expect($this->appointment->refresh()->note_draft)->toBeNull();
+    $this->putJson($draft, ['body' => 'tarde'])->assertStatus(409);
+});
+
+test('notes with characters that cannot be stored are rejected', function (string $bad) {
+    $this->appointment->update(['status' => AppointmentStatus::Arrived]);
+    $this->actingAs($this->doctor);
+
+    foreach (['consultations.finish', 'agenda.notes.store'] as $route) {
+        $this->post(route($route, $this->appointment), ['body' => "antes{$bad}después"])->assertSessionHasErrors('body');
+    }
+    $this->assertDatabaseCount('clinical_notes', 0);
+
+    // Tildes, eñes, emojis y saltos de línea sí pasan.
+    $this->post(route('consultations.finish', $this->appointment), ['body' => "Niño 👨‍👩‍👧 bien ✅\nsigue"])->assertSessionHasNoErrors();
+})->with(['nulo' => ["\0"], 'espacio invisible' => ["\u{200B}"], 'marca de cita de IA' => ["\u{E200}"], 'carácter roto' => ["\u{FFFD}"]]);
 
 test('doctors land on their queue and have no agenda', function () {
     $this->actingAs($this->doctor);

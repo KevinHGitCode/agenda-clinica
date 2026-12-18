@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\AppointmentStatus;
 use App\Models\Appointment;
+use App\Models\ClinicalNote;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -18,8 +19,8 @@ class ClinicalNoteController extends Controller
         Gate::authorize('addNote', $appointment);
 
         $input = $request->validate(
-            ['body' => ['required', 'string', 'max:5000']],
-            ['body.required' => 'Escribe la nota.', 'body.max' => 'Usa máximo :max caracteres.'],
+            ['body' => ['required', 'string', 'max:5000', 'not_regex:'.ClinicalNote::UNSUPPORTED]],
+            ['body.required' => 'Escribe la nota.', 'body.max' => 'Usa máximo :max caracteres.', 'body.not_regex' => 'La nota tiene caracteres que no se pueden guardar.'],
         );
 
         if ($appointment->status === AppointmentStatus::Cancelled || ! $appointment->canBeSeen()) {
