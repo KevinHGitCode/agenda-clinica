@@ -67,7 +67,7 @@ export default function Welcome({ demo }: { demo: boolean }) {
                 </header>
 
                 <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center gap-16 p-6">
-                    <section className="grid items-center gap-8 text-center md:grid-cols-[1fr_auto] md:text-left">
+                    <section className="grid items-center gap-8 text-center md:grid-cols-[2fr_3fr] md:text-left">
                         <div>
                             <h1 className="text-3xl font-bold text-balance md:text-5xl">
                                 Las citas de tu consultorio, sin cruces
@@ -82,16 +82,14 @@ export default function Welcome({ demo }: { demo: boolean }) {
                                 </Link>
                             </Button>
                         </div>
-                        {/* Se dibujó sobre blanco: el óvalo claro la conserva igual en modo oscuro. */}
-                        <div className="order-first mx-auto rounded-full bg-white p-8 md:order-none md:p-12">
-                            <img
-                                src="/images/recepcionista.svg"
-                                alt="Dibujo de la recepcionista de Amis, sonriente"
-                                width={664}
-                                height={970}
-                                className="h-44 w-auto md:h-80"
-                            />
-                        </div>
+                        {/* Fondo blanco: en claro se funde con la página; en oscuro va sobre una tarjeta. */}
+                        <img
+                            src="/images/consultorio.webp"
+                            alt="La recepcionista de Amis en su escritorio, con un médico al fondo"
+                            width={1200}
+                            height={923}
+                            className="order-first mx-auto w-full mix-blend-multiply md:order-none dark:rounded-3xl dark:bg-white dark:p-3 dark:mix-blend-normal"
+                        />
                     </section>
 
                     <section className="space-y-4">
