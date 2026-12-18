@@ -1,10 +1,10 @@
-import { useForm } from '@inertiajs/react';
-import { TriangleAlert } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import type { FormEvent } from 'react';
-import AppointmentController from '@/actions/App/Http/Controllers/AppointmentController';
-import InputError from '@/components/input-error';
-import { Button } from '@/components/ui/button';
+import { useForm } from "@inertiajs/react";
+import { TriangleAlert } from "lucide-react";
+import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
+import AppointmentController from "@/actions/App/Http/Controllers/AppointmentController";
+import InputError from "@/components/input-error";
+import { Button } from "@/components/ui/button";
 import {
     Dialog,
     DialogContent,
@@ -12,19 +12,19 @@ import {
     DialogFooter,
     DialogHeader,
     DialogTitle,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
     Select,
     SelectContent,
     SelectItem,
     SelectTrigger,
     SelectValue,
-} from '@/components/ui/select';
-import { patients as searchPatients, slots } from '@/routes/agenda';
-import { time } from './types';
-import type { Appointment, Doctor } from './types';
+} from "@/components/ui/select";
+import { patients as searchPatients, slots } from "@/routes/agenda";
+import { time } from "./types";
+import type { Appointment, Doctor } from "./types";
 
 export type Booking = {
     appointment?: Appointment;
@@ -45,7 +45,7 @@ type Found = { id: number; name: string; document: string };
 
 async function getJson<T>(url: string, signal: AbortSignal): Promise<T> {
     const response = await fetch(url, {
-        headers: { Accept: 'application/json' },
+        headers: { Accept: "application/json" },
         signal,
     });
 
@@ -66,18 +66,18 @@ export function BookingDialog({
 }: Props) {
     const { appointment } = booking;
     const form = useForm({
-        patient_id: '',
-        doctor_id: String(appointment?.doctor_id ?? booking.doctorId ?? ''),
-        service_id: String(appointment?.service_id ?? ''),
+        patient_id: "",
+        doctor_id: String(appointment?.doctor_id ?? booking.doctorId ?? ""),
+        service_id: String(appointment?.service_id ?? ""),
         site_id: String(siteId),
         date,
         time:
             appointment || booking.start !== undefined
                 ? time(appointment?.start ?? booking.start ?? 0)
-                : '',
+                : "",
         duration_minutes: appointment
             ? String(appointment.end - appointment.start)
-            : '',
+            : "",
     });
     const { data, setData, errors } = form;
 
@@ -117,10 +117,7 @@ export function BookingDialog({
         const options = { preserveScroll: true, onSuccess: onClose };
 
         if (appointment) {
-            form.put(
-                AppointmentController.update.url(appointment.id),
-                options,
-            );
+            form.put(AppointmentController.update.url(appointment.id), options);
         } else {
             form.post(AppointmentController.store.url(), options);
         }
@@ -131,19 +128,19 @@ export function BookingDialog({
             <DialogContent className="max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
                     <DialogTitle>
-                        {appointment ? 'Reprogramar cita' : 'Nueva cita'}
+                        {appointment ? "Reprogramar cita" : "Nueva cita"}
                     </DialogTitle>
                     <DialogDescription>
                         {appointment
                             ? appointment.patient
-                            : 'Busca el paciente y elige una hora libre.'}
+                            : "Busca el paciente y elige una hora libre."}
                     </DialogDescription>
                 </DialogHeader>
 
                 <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
                     {!appointment && (
                         <PatientPicker
-                            onPick={(id) => setData('patient_id', id)}
+                            onPick={(id) => setData("patient_id", id)}
                             error={errors.patient_id}
                         />
                     )}
@@ -156,7 +153,7 @@ export function BookingDialog({
                             setData((d) => ({
                                 ...d,
                                 doctor_id: v,
-                                service_id: '',
+                                service_id: "",
                             }))
                         }
                         error={errors.doctor_id}
@@ -170,7 +167,7 @@ export function BookingDialog({
                             setData((d) => ({
                                 ...d,
                                 service_id: v,
-                                duration_minutes: '',
+                                duration_minutes: "",
                             }))
                         }
                         error={errors.service_id}
@@ -180,7 +177,7 @@ export function BookingDialog({
                         label="Sede"
                         value={data.site_id}
                         options={sites}
-                        onChange={(v) => setData('site_id', v)}
+                        onChange={(v) => setData("site_id", v)}
                         error={errors.site_id}
                     />
                     <div className="grid content-start gap-2">
@@ -189,7 +186,7 @@ export function BookingDialog({
                             id="date"
                             type="date"
                             value={data.date}
-                            onChange={(e) => setData('date', e.target.value)}
+                            onChange={(e) => setData("date", e.target.value)}
                             required
                         />
                         <InputError message={errors.date} />
@@ -200,14 +197,12 @@ export function BookingDialog({
                             id="time"
                             type="time"
                             value={data.time}
-                            onChange={(e) => setData('time', e.target.value)}
+                            onChange={(e) => setData("time", e.target.value)}
                             required
                         />
                     </div>
                     <div className="grid content-start gap-2">
-                        <Label htmlFor="duration_minutes">
-                            Duración (min)
-                        </Label>
+                        <Label htmlFor="duration_minutes">Duración (min)</Label>
                         <Input
                             id="duration_minutes"
                             type="number"
@@ -216,7 +211,7 @@ export function BookingDialog({
                             placeholder={service?.duration.toString()}
                             value={data.duration_minutes}
                             onChange={(e) =>
-                                setData('duration_minutes', e.target.value)
+                                setData("duration_minutes", e.target.value)
                             }
                         />
                         <InputError message={errors.duration_minutes} />
@@ -239,8 +234,8 @@ export function BookingDialog({
                         <div className="sm:col-span-2">
                             <p className="mb-2 text-sm text-muted-foreground">
                                 {free.length === 0
-                                    ? 'No quedan horas libres ese día.'
-                                    : 'Horas libres'}
+                                    ? "No quedan horas libres ese día."
+                                    : "Horas libres"}
                             </p>
                             <div className="flex max-h-28 flex-wrap gap-2 overflow-y-auto">
                                 {free.map((slot) => (
@@ -250,11 +245,11 @@ export function BookingDialog({
                                         size="sm"
                                         variant={
                                             slot === data.time
-                                                ? 'default'
-                                                : 'outline'
+                                                ? "default"
+                                                : "outline"
                                         }
                                         aria-pressed={slot === data.time}
-                                        onClick={() => setData('time', slot)}
+                                        onClick={() => setData("time", slot)}
                                     >
                                         {slot}
                                     </Button>
@@ -265,7 +260,7 @@ export function BookingDialog({
 
                     <DialogFooter className="sm:col-span-2">
                         <Button disabled={form.processing}>
-                            {appointment ? 'Guardar cambio' : 'Agendar'}
+                            {appointment ? "Guardar cambio" : "Agendar"}
                         </Button>
                     </DialogFooter>
                 </form>
@@ -316,7 +311,7 @@ function PatientPicker({
     onPick: (id: string) => void;
     error?: string;
 }) {
-    const [text, setText] = useState('');
+    const [text, setText] = useState("");
     const [found, setFound] = useState<Found[]>([]);
     const [picked, setPicked] = useState<Found | null>(null);
 
@@ -351,9 +346,9 @@ function PatientPicker({
                 placeholder="Nombre o documento"
                 value={picked ? `${picked.name} · ${picked.document}` : text}
                 onChange={(e) => {
-                    setText(picked ? '' : e.target.value);
+                    setText(picked ? "" : e.target.value);
                     setPicked(null);
-                    onPick('');
+                    onPick("");
                 }}
             />
             {found.length > 0 && (

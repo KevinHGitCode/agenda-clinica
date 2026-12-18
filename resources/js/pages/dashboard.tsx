@@ -1,11 +1,11 @@
-import { Head, Link, usePage } from '@inertiajs/react';
-import { Calendar, Check, Clock, TriangleAlert } from 'lucide-react';
-import Heading from '@/components/heading';
-import { Button } from '@/components/ui/button';
-import { statuses } from '@/pages/agenda/types';
-import { dashboard } from '@/routes';
-import { index as agenda } from '@/routes/agenda';
-import { show } from '@/routes/patients';
+import { Head, Link, usePage } from "@inertiajs/react";
+import { Calendar, Check, Clock, TriangleAlert } from "lucide-react";
+import Heading from "@/components/heading";
+import { Button } from "@/components/ui/button";
+import { statuses } from "@/pages/agenda/types";
+import { dashboard } from "@/routes";
+import { index as agenda } from "@/routes/agenda";
+import { show } from "@/routes/patients";
 
 type Props = {
     date: string;
@@ -37,19 +37,19 @@ export default function Dashboard({
     const { user } = usePage().props.auth;
     const next = appointments.find((a) => a.id === nextId);
 
-    const today = new Intl.DateTimeFormat('es-CO', {
-        timeZone: 'UTC',
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long',
+    const today = new Intl.DateTimeFormat("es-CO", {
+        timeZone: "UTC",
+        weekday: "long",
+        day: "numeric",
+        month: "long",
     }).format(new Date(`${date}T12:00:00Z`));
 
     const cards = [
-        { label: 'Citas de hoy', value: stats.today, icon: Calendar },
-        { label: 'Por confirmar', value: stats.unconfirmed, icon: Clock },
-        { label: 'Atendidas hoy', value: stats.attended, icon: Check },
+        { label: "Citas de hoy", value: stats.today, icon: Calendar },
+        { label: "Por confirmar", value: stats.unconfirmed, icon: Clock },
+        { label: "Atendidas hoy", value: stats.attended, icon: Check },
         {
-            label: 'Ausentes esta semana',
+            label: "Ausentes esta semana",
             value: stats.noShows,
             icon: TriangleAlert,
         },
@@ -163,7 +163,7 @@ export default function Dashboard({
 Dashboard.layout = {
     breadcrumbs: [
         {
-            title: 'Inicio',
+            title: "Inicio",
             href: dashboard(),
         },
     ],

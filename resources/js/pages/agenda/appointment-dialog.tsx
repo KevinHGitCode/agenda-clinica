@@ -1,19 +1,19 @@
-import { Link, router } from '@inertiajs/react';
-import { useState } from 'react';
-import { toast } from 'sonner';
-import AppointmentController from '@/actions/App/Http/Controllers/AppointmentController';
-import { Button } from '@/components/ui/button';
+import { Link, router } from "@inertiajs/react";
+import { useState } from "react";
+import { toast } from "sonner";
+import AppointmentController from "@/actions/App/Http/Controllers/AppointmentController";
+import { Button } from "@/components/ui/button";
 import {
     Dialog,
     DialogContent,
     DialogDescription,
     DialogHeader,
     DialogTitle,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { show } from '@/routes/patients';
-import { statuses, time } from './types';
-import type { Appointment } from './types';
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { show } from "@/routes/patients";
+import { statuses, time } from "./types";
+import type { Appointment } from "./types";
 
 /** Lo que se ofrece aquí es comodidad: el servidor vuelve a validar. */
 export function AppointmentDialog({
@@ -30,9 +30,9 @@ export function AppointmentDialog({
     onClose: () => void;
 }) {
     const [cancelling, setCancelling] = useState(false);
-    const [reason, setReason] = useState('');
+    const [reason, setReason] = useState("");
     const { status } = appointment;
-    const pending = status === 'scheduled' || status === 'confirmed';
+    const pending = status === "scheduled" || status === "confirmed";
 
     const change = (to: string) =>
         router.patch(
@@ -68,7 +68,7 @@ export function AppointmentDialog({
                         className="flex gap-2"
                         onSubmit={(e) => {
                             e.preventDefault();
-                            change('cancelled');
+                            change("cancelled");
                         }}
                     >
                         <Input
@@ -83,30 +83,33 @@ export function AppointmentDialog({
                     </form>
                 ) : (
                     <div className="flex flex-wrap gap-2">
-                        {canManage && status === 'scheduled' && (
-                            <Button onClick={() => change('confirmed')}>
+                        {canManage && status === "scheduled" && (
+                            <Button onClick={() => change("confirmed")}>
                                 Confirmar
                             </Button>
                         )}
-                        {started && status !== 'attended' && (
+                        {started && status !== "attended" && (
                             <Button
                                 variant="outline"
-                                onClick={() => change('attended')}
+                                onClick={() => change("attended")}
                             >
                                 Atendida
                             </Button>
                         )}
-                        {started && status !== 'no_show' && (
+                        {started && status !== "no_show" && (
                             <Button
                                 variant="outline"
-                                onClick={() => change('no_show')}
+                                onClick={() => change("no_show")}
                             >
                                 No asistió
                             </Button>
                         )}
                         {canManage && pending && (
                             <>
-                                <Button variant="outline" onClick={onReschedule}>
+                                <Button
+                                    variant="outline"
+                                    onClick={onReschedule}
+                                >
                                     Reprogramar
                                 </Button>
                                 <Button
