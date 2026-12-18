@@ -42,19 +42,31 @@ export default function Welcome({ demo }: { demo: boolean }) {
                 </header>
 
                 <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center gap-12 p-6">
-                    <section className="mx-auto max-w-2xl text-center">
-                        <h1 className="text-3xl font-bold text-balance md:text-5xl">
-                            Las citas de tu consultorio, sin cruces
-                        </h1>
-                        <p className="mt-4 text-muted-foreground md:text-lg">
-                            Agenda, pacientes y consulta en un solo lugar para
-                            consultorios y clínicas pequeñas.
-                        </p>
-                        <Button size="lg" className="mt-8" asChild>
-                            <Link href={login()}>
-                                {demo ? 'Probar la demo' : 'Ingresar'}
-                            </Link>
-                        </Button>
+                    <section className="grid items-center gap-8 text-center md:grid-cols-[1fr_auto] md:text-left">
+                        <div>
+                            <h1 className="text-3xl font-bold text-balance md:text-5xl">
+                                Las citas de tu consultorio, sin cruces
+                            </h1>
+                            <p className="mt-4 text-muted-foreground md:text-lg">
+                                Agenda, pacientes y consulta en un solo lugar
+                                para consultorios y clínicas pequeñas.
+                            </p>
+                            <Button size="lg" className="mt-8" asChild>
+                                <Link href={login()}>
+                                    {demo ? 'Probar la demo' : 'Ingresar'}
+                                </Link>
+                            </Button>
+                        </div>
+                        {/* Se dibujó sobre blanco: el óvalo claro la conserva igual en modo oscuro. */}
+                        <div className="order-first mx-auto rounded-full bg-white p-8 md:order-none md:p-12">
+                            <img
+                                src="/images/recepcionista.svg"
+                                alt="Dibujo de la recepcionista de Amis, sonriente"
+                                width={664}
+                                height={970}
+                                className="h-44 w-auto md:h-80"
+                            />
+                        </div>
                     </section>
 
                     <ul className="grid gap-4 md:grid-cols-3">
