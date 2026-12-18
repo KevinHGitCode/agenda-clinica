@@ -28,7 +28,7 @@ class DatabaseSeeder extends Seeder
         DB::transaction(function () {
             $site = Site::create(['name' => 'Sede Centro', 'address' => 'Calle 1 # 2-3']);
 
-            User::factory()->admin()->create(['name' => 'Admin Demo', 'email' => 'admin@ejemplo.test']);
+            User::factory()->admin()->create(['name' => 'Admin Demo', 'email' => 'admin@ejemplo.test', 'password' => '123456']);
             $reception = User::factory()->reception()->create(['name' => 'Recepción Demo', 'email' => 'recepcion@ejemplo.test', 'site_id' => $site->id]);
 
             $services = collect([['Consulta', 30], ['Control', 15], ['Terapia', 60], ['Limpieza', 45], ['Valoración', 30]])
