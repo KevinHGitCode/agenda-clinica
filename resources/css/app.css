@@ -14,6 +14,8 @@
         'Noto Color Emoji';
 
     --font-heading: 'Plus Jakarta Sans', var(--font-sans);
+    /* Solo para escribir el nombre de la marca. */
+    --font-brand: 'Dancing Script', cursive;
 
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);

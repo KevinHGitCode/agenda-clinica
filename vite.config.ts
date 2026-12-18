@@ -14,6 +14,7 @@ export default defineConfig({
             fonts: [
                 bunny('Figtree', { weights: [400, 500, 600, 700] }),
                 bunny('Plus Jakarta Sans', { weights: [600, 700] }),
+                bunny('Dancing Script', { weights: [700] }),
             ],
         }),
         inertia(),

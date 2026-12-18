@@ -1,5 +1,5 @@
 import { Form, Head } from '@inertiajs/react';
-import { Contact, ShieldCheck, Stethoscope } from 'lucide-react';
+import { ConciergeBell, Stethoscope, UserCog } from 'lucide-react';
 import DemoLoginController from '@/actions/App/Http/Controllers/DemoLoginController';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
@@ -19,8 +19,8 @@ type Props = {
 };
 
 const demoRoles = [
-    { role: 'admin', label: 'Administrador', icon: ShieldCheck },
-    { role: 'reception', label: 'Recepción', icon: Contact },
+    { role: 'admin', label: 'Administrador', icon: UserCog },
+    { role: 'reception', label: 'Recepción', icon: ConciergeBell },
     { role: 'doctor', label: 'Médico', icon: Stethoscope },
 ] as const;
 
