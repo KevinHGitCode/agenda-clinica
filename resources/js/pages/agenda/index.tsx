@@ -265,7 +265,7 @@ export default function Agenda({
                                 )}
                             </div>
 
-                            {visible.map((column) => (
+                            {visible.map((column, n) => (
                                 <section
                                     key={column.id}
                                     aria-label={column.name}
@@ -286,7 +286,7 @@ export default function Agenda({
                                         {current !== null && (
                                             <div
                                                 aria-hidden="true"
-                                                className="pointer-events-none absolute -inset-x-1 z-[5] h-px bg-[#e8837a] before:absolute before:-top-[3px] before:left-0 before:size-[7px] before:rounded-full before:bg-[#e8837a]"
+                                                className={`pointer-events-none absolute -inset-x-1 z-[5] h-px bg-[#e8837a] ${n === 0 ? 'before:absolute before:-top-[3px] before:left-0 before:size-[7px] before:rounded-full before:bg-[#e8837a]' : ''}`}
                                                 style={{
                                                     top: (current - from) * PX,
                                                 }}
