@@ -2,7 +2,6 @@ import { Form, Head } from '@inertiajs/react';
 import { Contact, ShieldCheck, Stethoscope } from 'lucide-react';
 import DemoLoginController from '@/actions/App/Http/Controllers/DemoLoginController';
 import InputError from '@/components/input-error';
-import PasskeyVerify from '@/components/passkey-verify';
 import PasswordInput from '@/components/password-input';
 import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
@@ -62,12 +61,6 @@ export default function Login({ status, canResetPassword, demo }: Props) {
                     </div>
                 </section>
             )}
-
-            <PasskeyVerify
-                label="Ingresar con llave de acceso"
-                loadingLabel="Verificando..."
-                separator="o con tu correo"
-            />
 
             <Form
                 {...store.form()}
