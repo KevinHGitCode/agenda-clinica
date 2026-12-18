@@ -1,6 +1,6 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { ChevronRight, Plus, Search } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import Heading from '@/components/heading';
 import { Button } from '@/components/ui/button';
@@ -25,12 +25,29 @@ export default function Patients({ patients, search }: Props) {
     const canEdit = usePage().props.auth.user.role !== 'doctor';
     const [creating, setCreating] = useState(false);
 
-    const submit = (event: FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
-        const text = new FormData(event.currentTarget).get('search') as string;
-        router.get(index.url(), text ? { search: text } : {}, {
+    const [text, setText] = useState(search);
+
+    const find = (value: string) =>
+        router.get(index.url(), value ? { search: value } : {}, {
             preserveState: true,
+            preserveScroll: true,
+            replace: true,
         });
+
+    // Busca sola medio segundo después de dejar de escribir.
+    useEffect(() => {
+        if (text.trim() === search) {
+            return;
+        }
+
+        const timer = setTimeout(() => find(text.trim()), 500);
+
+        return () => clearTimeout(timer);
+    }, [text, search]);
+
+    const submit = (event: FormEvent) => {
+        event.preventDefault();
+        find(text.trim());
     };
 
     return (
@@ -57,7 +74,8 @@ export default function Patients({ patients, search }: Props) {
                 >
                     <Input
                         name="search"
-                        defaultValue={search}
+                        value={text}
+                        onChange={(e) => setText(e.target.value)}
                         placeholder="Nombre o documento"
                         aria-label="Buscar paciente"
                         className="bg-card"

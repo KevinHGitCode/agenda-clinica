@@ -329,7 +329,7 @@ function PatientPicker({
             } else {
                 setFound([]);
             }
-        }, 250);
+        }, 500);
 
         return () => {
             clearTimeout(timer);

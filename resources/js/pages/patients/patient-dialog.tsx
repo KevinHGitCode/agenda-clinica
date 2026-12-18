@@ -5,7 +5,6 @@ import { Button } from '@/components/ui/button';
 import {
     Dialog,
     DialogContent,
-    DialogDescription,
     DialogFooter,
     DialogHeader,
     DialogTitle,
@@ -66,14 +65,14 @@ export function PatientDialog({
             open={patient !== undefined}
             onOpenChange={(open) => !open && onClose()}
         >
-            <DialogContent className="max-h-[90vh] overflow-y-auto">
+            <DialogContent
+                aria-describedby={undefined}
+                className="max-h-[90vh] overflow-y-auto"
+            >
                 <DialogHeader>
                     <DialogTitle>
                         {patient ? 'Editar paciente' : 'Nuevo paciente'}
                     </DialogTitle>
-                    <DialogDescription>
-                        El documento no puede repetirse.
-                    </DialogDescription>
                 </DialogHeader>
 
                 <Form
