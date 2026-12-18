@@ -15,7 +15,7 @@
     </style>
 </head>
 <body>
-    <h1><img src="{{ public_path('images/logo.png') }}" alt="" style="height: 20px; vertical-align: middle;"> {{ config('app.name') }} · {{ $report['title'] }}</h1>
+    <h1>{{ config('app.name') }} · {{ $report['title'] }}</h1>
     <p>Del {{ $period }} · Generado el {{ now(config('app.clinic_timezone'))->format('d/m/Y H:i') }}</p>
 
     <table class="stats">
