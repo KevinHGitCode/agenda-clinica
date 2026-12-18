@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AppointmentController;
 use App\Http\Controllers\DoctorController;
 use App\Http\Controllers\PatientController;
 use App\Http\Controllers\ServiceController;
@@ -15,6 +16,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('agenda', [AppointmentController::class, 'index'])->name('agenda.index');
+    Route::patch('agenda/{appointment}/status', [AppointmentController::class, 'status'])->name('agenda.status');
+    Route::middleware('role:admin,reception')->group(function () {
+        Route::get('agenda/slots', [AppointmentController::class, 'slots'])->name('agenda.slots');
+        Route::get('agenda/patients', [AppointmentController::class, 'patients'])->name('agenda.patients');
+        Route::post('agenda', [AppointmentController::class, 'store'])->name('agenda.store');
+        Route::put('agenda/{appointment}', [AppointmentController::class, 'update'])->name('agenda.update');
+    });
+
     Route::resource('patients', PatientController::class)->only(['index', 'show']);
     Route::resource('patients', PatientController::class)->only(['store', 'update'])->middleware('role:admin,reception');
 });
