@@ -19,6 +19,8 @@ Route::get('/', fn () => auth()->check()
     ? to_route('dashboard')
     : Inertia::render('welcome', ['demo' => (bool) config('app.demo')]))->name('home');
 
+Route::inertia('obtener', 'contact')->name('contact');
+
 Route::post('demo-login/{role}', DemoLoginController::class)->middleware(['guest', 'throttle:20,1'])->name('demo.login');
 
 Route::middleware(['auth', 'verified'])->group(function () {

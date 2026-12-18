@@ -7,7 +7,7 @@ import {
 } from '@/components/landing-preview';
 import { Button } from '@/components/ui/button';
 import Wordmark from '@/components/wordmark';
-import { login } from '@/routes';
+import { contact, login } from '@/routes';
 
 const features = [
     {
@@ -80,13 +80,23 @@ export default function Welcome({ demo }: { demo: boolean }) {
                 <header className="mx-auto flex w-full max-w-5xl items-center justify-between p-6">
                     <span className="flex items-baseline gap-3">
                         <Wordmark className="text-4xl" />
-                        <span className="font-brand text-xl text-muted-foreground">
+                        <span className="hidden font-brand text-xl text-muted-foreground sm:inline">
                             tu recepcionista
                         </span>
                     </span>
-                    <Button variant="outline" asChild>
-                        <Link href={login()}>Ingresar</Link>
-                    </Button>
+                    <span className="flex gap-2">
+                        <Button variant="ghost" asChild>
+                            <Link href={contact()}>
+                                Obtener
+                                <span className="max-sm:sr-only">
+                                    el sistema
+                                </span>
+                            </Link>
+                        </Button>
+                        <Button variant="outline" asChild>
+                            <Link href={login()}>Ingresar</Link>
+                        </Button>
+                    </span>
                 </header>
 
                 <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center gap-16 p-6">
