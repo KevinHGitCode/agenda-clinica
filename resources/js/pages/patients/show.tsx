@@ -5,6 +5,8 @@ import type { KeyboardEvent } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { index, show } from '@/routes/patients';
+import { Notes } from './notes';
+import type { Visit } from './notes';
 import { PatientDialog } from './patient-dialog';
 import type { Patient } from './patient-dialog';
 
@@ -25,8 +27,6 @@ type Appointment = {
 };
 
 
-const tabs = ['Datos', 'Citas'];
-
 // Las citas se guardan en UTC y se muestran en hora de Colombia.
 const format = (iso: string, options: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat('es-CO', {
@@ -37,10 +37,14 @@ const format = (iso: string, options: Intl.DateTimeFormatOptions) =>
 export default function ShowPatient({
     patient,
     appointments,
+    visits,
 }: {
     patient: Patient;
     appointments: Appointment[];
+    visits: Visit[] | null;
 }) {
+    // Solo el médico recibe las notas.
+    const tabs = visits ? ['Datos', 'Citas', 'Notas'] : ['Datos', 'Citas'];
     const canEdit = usePage().props.auth.user.role !== 'doctor';
     const [tab, setTab] = useState(0);
     const [editing, setEditing] = useState(false);
@@ -204,6 +208,8 @@ export default function ShowPatient({
                                     ))}
                                 </ul>
                             ))}
+
+                        {tab === 2 && visits && <Notes visits={visits} />}
                     </div>
                 </div>
             </div>

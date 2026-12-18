@@ -2,11 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AppointmentStatus;
+use App\Enums\Role;
 use App\Http\Requests\PatientRequest;
 use App\Models\Appointment;
+use App\Models\ClinicalNote;
 use App\Models\Patient;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -30,7 +35,7 @@ class PatientController extends Controller
         ]);
     }
 
-    public function show(Patient $patient): Response
+    public function show(Request $request, Patient $patient): Response
     {
         Gate::authorize('view', $patient);
 
@@ -44,6 +49,7 @@ class PatientController extends Controller
                     'doctor' => $appointment->doctor->user->name,
                     'status' => $appointment->status->value,
                 ]),
+            'visits' => $this->visits($request->user(), $patient),
         ]);
     }
 
@@ -63,6 +69,37 @@ class PatientController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Paciente actualizado.']);
 
         return back();
+    }
+
+    /**
+     * Citas que el médico puede anotar, con sus notas. Los demás roles no reciben nada.
+     *
+     * @return Collection<int, array{id: int, starts_at: string, service: string, notes: Collection<int, array{id: int, body: string, created_at: string|null}>}>|null
+     */
+    private function visits(User $user, Patient $patient): ?Collection
+    {
+        $doctor = $user->role === Role::Doctor ? $user->doctor : null;
+
+        if ($doctor === null) {
+            return null;
+        }
+
+        return $patient->appointments()
+            ->where('doctor_id', $doctor->id)
+            ->whereNot('status', AppointmentStatus::Cancelled)
+            ->where('starts_at', '<=', now())
+            ->with(['service', 'clinicalNotes' => fn ($q) => $q->where('doctor_id', $doctor->id)->oldest()])
+            ->latest('starts_at')->limit(50)->get()
+            ->toBase()->map(fn (Appointment $appointment) => [
+                'id' => $appointment->id,
+                'starts_at' => $appointment->starts_at->toIso8601String(),
+                'service' => $appointment->service->name,
+                'notes' => $appointment->clinicalNotes->toBase()->map(fn (ClinicalNote $note) => [
+                    'id' => $note->id,
+                    'body' => $note->body,
+                    'created_at' => $note->created_at?->toIso8601String(),
+                ]),
+            ]);
     }
 
     /** @return array<string, mixed> */
