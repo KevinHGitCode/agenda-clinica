@@ -110,7 +110,8 @@ export function DoctorForm({
                 {services
                     .filter(
                         (s) =>
-                            s.active || data.services.some((d) => d.id === s.id),
+                            s.active ||
+                            data.services.some((d) => d.id === s.id),
                     )
                     .map((service) => {
                         const i = data.services.findIndex(
@@ -173,7 +174,10 @@ export function DoctorForm({
                                     setRow(i, { weekday: Number(v) })
                                 }
                             >
-                                <SelectTrigger className="w-36" aria-label="Día">
+                                <SelectTrigger
+                                    className="w-36"
+                                    aria-label="Día"
+                                >
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -203,7 +207,8 @@ export function DoctorForm({
                                     {sites
                                         .filter(
                                             (s) =>
-                                                s.active || s.id === row.site_id,
+                                                s.active ||
+                                                s.id === row.site_id,
                                         )
                                         .map((s) => (
                                             <SelectItem

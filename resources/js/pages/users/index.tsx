@@ -209,7 +209,11 @@ function UserForm({
                     </div>
                     <div className="grid gap-2">
                         <Label htmlFor="role">Rol</Label>
-                        <Select name="role" value={role} onValueChange={setRole}>
+                        <Select
+                            name="role"
+                            value={role}
+                            onValueChange={setRole}
+                        >
                             <SelectTrigger id="role" className="w-full">
                                 <SelectValue placeholder="Elige un rol" />
                             </SelectTrigger>

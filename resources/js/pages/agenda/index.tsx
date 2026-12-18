@@ -1,4 +1,4 @@
-import { Head, router, usePage } from "@inertiajs/react";
+import { Head, router, usePage } from '@inertiajs/react';
 import {
     Calendar,
     Check,
@@ -7,24 +7,24 @@ import {
     Clock,
     Plus,
     TriangleAlert,
-} from "lucide-react";
-import { useEffect, useState } from "react";
-import Heading from "@/components/heading";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+} from 'lucide-react';
+import { useEffect, useState } from 'react';
+import Heading from '@/components/heading';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import {
     Select,
     SelectContent,
     SelectItem,
     SelectTrigger,
     SelectValue,
-} from "@/components/ui/select";
-import { index } from "@/routes/agenda";
-import { AppointmentDialog } from "./appointment-dialog";
-import { BookingDialog } from "./booking-dialog";
-import type { Booking } from "./booking-dialog";
-import { statuses, time } from "./types";
-import type { Appointment, Column, Doctor } from "./types";
+} from '@/components/ui/select';
+import { index } from '@/routes/agenda';
+import { AppointmentDialog } from './appointment-dialog';
+import { BookingDialog } from './booking-dialog';
+import type { Booking } from './booking-dialog';
+import { statuses, time } from './types';
+import type { Appointment, Column, Doctor } from './types';
 
 type Props = {
     date: string;
@@ -54,11 +54,11 @@ export default function Agenda({
     columns,
     doctors,
 }: Props) {
-    const canManage = usePage().props.auth.user.role !== "doctor";
+    const canManage = usePage().props.auth.user.role !== 'doctor';
     const [booking, setBooking] = useState<Booking | null>(null);
     const [selected, setSelected] = useState<Appointment | null>(null);
-    const [doctorFilter, setDoctorFilter] = useState("all");
-    const [specialty, setSpecialty] = useState("all");
+    const [doctorFilter, setDoctorFilter] = useState('all');
+    const [specialty, setSpecialty] = useState('all');
 
     // La hora la manda el servidor; aquí solo avanza mientras la página sigue abierta.
     const [elapsed, setElapsed] = useState(0);
@@ -77,8 +77,8 @@ export default function Agenda({
 
     const visible = columns.filter(
         (c) =>
-            (doctorFilter === "all" || String(c.id) === doctorFilter) &&
-            (specialty === "all" || c.specialty === specialty),
+            (doctorFilter === 'all' || String(c.id) === doctorFilter) &&
+            (specialty === 'all' || c.specialty === specialty),
     );
     const all = visible.flatMap((c) => c.appointments);
     const ranges = visible.flatMap((c) => [
@@ -103,26 +103,26 @@ export default function Agenda({
         );
 
     const kpis = [
-        ["Citas", Calendar, all.length],
-        ["Atendidas", Check, all.filter((a) => a.status === "attended").length],
+        ['Citas', Calendar, all.length],
+        ['Atendidas', Check, all.filter((a) => a.status === 'attended').length],
         [
-            "Confirmadas",
+            'Confirmadas',
             Check,
-            all.filter((a) => a.status === "confirmed").length,
+            all.filter((a) => a.status === 'confirmed').length,
         ],
-        ["Libres", Clock, visible.flatMap((c) => c.gaps).length],
+        ['Libres', Clock, visible.flatMap((c) => c.gaps).length],
         [
-            "Ausentes",
+            'Ausentes',
             TriangleAlert,
-            all.filter((a) => a.status === "no_show").length,
+            all.filter((a) => a.status === 'no_show').length,
         ],
     ] as const;
 
-    const title = new Intl.DateTimeFormat("es-CO", {
-        timeZone: "UTC",
-        weekday: "long",
-        day: "numeric",
-        month: "long",
+    const title = new Intl.DateTimeFormat('es-CO', {
+        timeZone: 'UTC',
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
     }).format(new Date(`${date}T12:00:00Z`));
 
     return (
@@ -135,7 +135,7 @@ export default function Agenda({
                         title={title.charAt(0).toUpperCase() + title.slice(1)}
                         description={
                             sites.find((s) => s.id === siteId)?.name ??
-                            "Sin sedes activas"
+                            'Sin sedes activas'
                         }
                     />
                     <div className="flex flex-wrap items-center gap-2">
@@ -191,7 +191,7 @@ export default function Agenda({
                                 value={doctorFilter}
                                 onChange={setDoctorFilter}
                                 options={[
-                                    ["all", "Todos los profesionales"],
+                                    ['all', 'Todos los profesionales'],
                                     ...columns.map((c): [string, string] => [
                                         String(c.id),
                                         c.name,
@@ -203,7 +203,7 @@ export default function Agenda({
                                 value={specialty}
                                 onChange={setSpecialty}
                                 options={[
-                                    ["all", "Todas las especialidades"],
+                                    ['all', 'Todas las especialidades'],
                                     ...[
                                         ...new Set(
                                             columns.map((c) => c.specialty),
@@ -286,7 +286,7 @@ export default function Agenda({
                                         {current !== null && (
                                             <div
                                                 aria-hidden="true"
-                                                className={`pointer-events-none absolute -inset-x-1 z-[5] h-px bg-[#e8837a] ${n === 0 ? "before:absolute before:-top-[3px] before:left-0 before:size-[7px] before:rounded-full before:bg-[#e8837a]" : ""}`}
+                                                className={`pointer-events-none absolute -inset-x-1 z-[5] h-px bg-[#e8837a] ${n === 0 ? 'before:absolute before:-top-[3px] before:left-0 before:size-[7px] before:rounded-full before:bg-[#e8837a]' : ''}`}
                                                 style={{
                                                     top: (current - from) * PX,
                                                 }}
@@ -316,7 +316,7 @@ export default function Agenda({
                                                             4,
                                                     }}
                                                 >
-                                                    {canManage ? "+ " : ""}
+                                                    {canManage ? '+ ' : ''}
                                                     Libre {time(start)}
                                                 </button>
                                             ))}
@@ -351,7 +351,7 @@ export default function Agenda({
                                                         {a.end - a.start >=
                                                             20 && (
                                                             <span className="block truncate text-xs opacity-85">
-                                                                {a.service} ·{" "}
+                                                                {a.service} ·{' '}
                                                                 {time(a.start)}
                                                             </span>
                                                         )}
@@ -445,5 +445,5 @@ function Filter({
 }
 
 Agenda.layout = {
-    breadcrumbs: [{ title: "Agenda", href: index() }],
+    breadcrumbs: [{ title: 'Agenda', href: index() }],
 };

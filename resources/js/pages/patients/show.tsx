@@ -26,7 +26,6 @@ type Appointment = {
     status: keyof typeof statuses;
 };
 
-
 // Las citas se guardan en UTC y se muestran en hora de Colombia.
 const format = (iso: string, options: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat('es-CO', {

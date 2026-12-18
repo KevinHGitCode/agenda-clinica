@@ -1,26 +1,26 @@
-import { Check, Clock, TriangleAlert } from "lucide-react";
+import { Check, Clock, TriangleAlert } from 'lucide-react';
 
 /** Las cancelled no llegan a la agenda. Las horas son minutos desde medianoche. */
 export const statuses = {
     scheduled: {
-        label: "Programada",
+        label: 'Programada',
         icon: Clock,
-        color: "bg-[#bccbf5] text-[#1c2f6b]",
+        color: 'bg-[#bccbf5] text-[#1c2f6b]',
     },
     confirmed: {
-        label: "Confirmada",
+        label: 'Confirmada',
         icon: Check,
-        color: "bg-[#a9d9d3] text-[#0b3f3a]",
+        color: 'bg-[#a9d9d3] text-[#0b3f3a]',
     },
     attended: {
-        label: "Atendida",
+        label: 'Atendida',
         icon: Check,
-        color: "bg-[#b9deb9] text-[#14432a]",
+        color: 'bg-[#b9deb9] text-[#14432a]',
     },
     no_show: {
-        label: "No asistió",
+        label: 'No asistió',
         icon: TriangleAlert,
-        color: "bg-[#f5d597] text-[#5a3803]",
+        color: 'bg-[#f5d597] text-[#5a3803]',
     },
 };
 
@@ -52,4 +52,4 @@ export type Doctor = {
 };
 
 export const time = (minutes: number) =>
-    `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+    `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;

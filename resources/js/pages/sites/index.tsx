@@ -72,7 +72,9 @@ export default function Sites({ sites }: { sites: Site[] }) {
                                     </p>
                                 </div>
                                 <Badge
-                                    variant={site.active ? 'secondary' : 'outline'}
+                                    variant={
+                                        site.active ? 'secondary' : 'outline'
+                                    }
                                 >
                                     {site.active ? 'Activa' : 'Inactiva'}
                                 </Badge>
@@ -145,7 +147,9 @@ export default function Sites({ sites }: { sites: Site[] }) {
                                     <InputError message={errors.address} />
                                 </div>
                                 <DialogFooter>
-                                    <Button disabled={processing}>Guardar</Button>
+                                    <Button disabled={processing}>
+                                        Guardar
+                                    </Button>
                                 </DialogFooter>
                             </>
                         )}

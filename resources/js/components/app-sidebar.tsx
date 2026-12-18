@@ -1,4 +1,4 @@
-import { Link, usePage } from "@inertiajs/react";
+import { Link, usePage } from '@inertiajs/react';
 import {
     Calendar,
     CalendarOff,
@@ -8,10 +8,10 @@ import {
     MapPin,
     Stethoscope,
     Users,
-} from "lucide-react";
-import AppLogo from "@/components/app-logo";
-import { NavMain } from "@/components/nav-main";
-import { NavUser } from "@/components/nav-user";
+} from 'lucide-react';
+import AppLogo from '@/components/app-logo';
+import { NavMain } from '@/components/nav-main';
+import { NavUser } from '@/components/nav-user';
 import {
     Sidebar,
     SidebarContent,
@@ -20,46 +20,46 @@ import {
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
-} from "@/components/ui/sidebar";
-import { dashboard } from "@/routes";
-import { index as agenda } from "@/routes/agenda";
-import { index as doctors } from "@/routes/doctors";
-import { index as patients } from "@/routes/patients";
-import { index as services } from "@/routes/services";
-import { index as sites } from "@/routes/sites";
-import { index as blocks } from "@/routes/time-blocks";
-import { index as users } from "@/routes/users";
-import type { NavItem } from "@/types";
+} from '@/components/ui/sidebar';
+import { dashboard } from '@/routes';
+import { index as agenda } from '@/routes/agenda';
+import { index as doctors } from '@/routes/doctors';
+import { index as patients } from '@/routes/patients';
+import { index as services } from '@/routes/services';
+import { index as sites } from '@/routes/sites';
+import { index as blocks } from '@/routes/time-blocks';
+import { index as users } from '@/routes/users';
+import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
     {
-        title: "Inicio",
+        title: 'Inicio',
         href: dashboard(),
         icon: LayoutGrid,
     },
     {
-        title: "Agenda",
+        title: 'Agenda',
         href: agenda(),
         icon: Calendar,
     },
     {
-        title: "Pacientes",
+        title: 'Pacientes',
         href: patients(),
         icon: Contact,
     },
 ];
 
 const adminNavItems: NavItem[] = [
-    { title: "Médicos", href: doctors(), icon: Stethoscope },
-    { title: "Bloqueos", href: blocks(), icon: CalendarOff },
-    { title: "Servicios", href: services(), icon: Clock },
-    { title: "Sedes", href: sites(), icon: MapPin },
-    { title: "Usuarios", href: users(), icon: Users },
+    { title: 'Médicos', href: doctors(), icon: Stethoscope },
+    { title: 'Bloqueos', href: blocks(), icon: CalendarOff },
+    { title: 'Servicios', href: services(), icon: Clock },
+    { title: 'Sedes', href: sites(), icon: MapPin },
+    { title: 'Usuarios', href: users(), icon: Users },
 ];
 
 export function AppSidebar() {
     // Solo es comodidad: la protección real está en el middleware de las rutas.
-    const isAdmin = usePage().props.auth.user.role === "admin";
+    const isAdmin = usePage().props.auth.user.role === 'admin';
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>
