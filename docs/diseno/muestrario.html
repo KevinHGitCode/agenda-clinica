@@ -1,0 +1,1354 @@
+<!doctype html>
+<html lang="es">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Muestrario de componentes</title>
+        <link
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap"
+        />
+        <style>
+            :root {
+                --bg: #f7f8f8;
+                --card: #fff;
+                --ink: #1f2529;
+                --muted: #5d676e;
+                --line: #e1e5e8;
+                --p: #0f766e;
+                --soft: #e2f2f0;
+            }
+            * {
+                box-sizing: border-box;
+            }
+            [hidden] {
+                display: none !important;
+            }
+            body {
+                margin: 0;
+                background: var(--bg);
+                color: var(--ink);
+                font:
+                    15px/1.5 var(--f, 'Figtree'),
+                    sans-serif;
+                font-variant-numeric: tabular-nums;
+            }
+            main {
+                max-width: 960px;
+                margin: 0 auto;
+                padding: 20px;
+            }
+            h1,
+            h2,
+            h3 {
+                font-family: var(--t, 'Plus Jakarta Sans'), sans-serif;
+            }
+            h1 {
+                font-size: 22px;
+                margin: 0;
+            }
+            h2 {
+                font-size: 16px;
+                margin: 28px 0 10px;
+            }
+            h3 {
+                font-size: 14px;
+                margin: 0 0 6px;
+            }
+            p {
+                margin: 4px 0;
+            }
+            .muted {
+                color: var(--muted);
+                font-size: 13px;
+            }
+            .card {
+                background: var(--card);
+                border: 1px solid var(--line);
+                border-radius: 10px;
+                padding: 16px;
+            }
+            .row {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+                align-items: center;
+            }
+            button,
+            input,
+            select {
+                font: inherit;
+                border-radius: 8px;
+                border: 1px solid var(--line);
+                background: var(--card);
+                color: var(--ink);
+                padding: 7px 14px;
+            }
+            button {
+                cursor: pointer;
+            }
+            button:disabled {
+                opacity: 0.45;
+                cursor: default;
+            }
+            .primary {
+                background: var(--p);
+                border-color: var(--p);
+                color: #fff;
+            }
+            .ghost {
+                border-color: transparent;
+                color: var(--p);
+            }
+            [aria-pressed='true'] {
+                border-color: var(--p);
+                background: var(--soft);
+                font-weight: 600;
+            }
+            :focus-visible {
+                outline: 3px solid var(--p);
+                outline-offset: 2px;
+            }
+            label {
+                display: grid;
+                gap: 4px;
+                font-size: 13px;
+                font-weight: 600;
+                flex: 1 1 200px;
+            }
+            .badge {
+                border-radius: 99px;
+                padding: 2px 10px;
+                font-size: 12px;
+                font-weight: 600;
+            }
+            .prog {
+                background: #e6edfd;
+                color: #1e3a8a;
+            }
+            .conf {
+                background: #e2f2f0;
+                color: #115e59;
+            }
+            .aten {
+                background: #e3f4e9;
+                color: #14532d;
+            }
+            .noas {
+                background: #fdf0d5;
+                color: #7c4a03;
+            }
+            .canc {
+                background: #f0f1f2;
+                color: #4b5358;
+                text-decoration: line-through;
+            }
+            .app {
+                display: grid;
+                grid-template-columns: 64px 1fr;
+                padding: 0;
+                overflow: hidden;
+                border-radius: 18px;
+                box-shadow: 0 18px 50px #0f766e1f;
+            }
+            .rail {
+                background: linear-gradient(180deg, #0f766e, #0b4f4a);
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 10px;
+                padding: 16px 0;
+                color: #fff;
+            }
+            .rail span {
+                display: grid;
+                place-items: center;
+                width: 40px;
+                height: 40px;
+                border-radius: 12px;
+                opacity: 0.75;
+            }
+            .rail .on {
+                background: #ffffff2b;
+                opacity: 1;
+            }
+            .cuerpo {
+                padding: 18px;
+                min-width: 0;
+            }
+            .cab {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 10px;
+                justify-content: space-between;
+                align-items: center;
+            }
+            .cab h3 {
+                font-size: 20px;
+                margin: 0;
+            }
+            .kpis {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+                margin: 12px 0;
+            }
+            .kpi {
+                display: flex;
+                gap: 6px;
+                align-items: center;
+                border: 1px solid var(--line);
+                border-radius: 99px;
+                padding: 3px 12px;
+                font-size: 13px;
+                color: var(--muted);
+            }
+            .kpi b {
+                color: var(--ink);
+                font-size: 15px;
+            }
+            .kpi .ic {
+                width: 15px;
+                height: 15px;
+                color: var(--p);
+            }
+            .filtros {
+                margin-top: 12px;
+            }
+            .filtros select {
+                padding: 5px 10px;
+                font-size: 13px;
+            }
+            .scroll {
+                overflow-x: auto;
+            }
+            .agenda {
+                display: grid;
+                grid-template-columns: 48px repeat(3, minmax(150px, 1fr));
+                grid-template-rows: auto repeat(16, 27px);
+                column-gap: 8px;
+                min-width: 540px;
+                font-size: 13px;
+                position: relative;
+            }
+            .doc {
+                display: flex;
+                gap: 8px;
+                align-items: center;
+                padding-bottom: 10px;
+                line-height: 1.25;
+            }
+            .doc .avatar {
+                width: 34px;
+                height: 34px;
+                font-size: 12px;
+            }
+            .doc small {
+                display: block;
+                color: var(--muted);
+            }
+            .hora {
+                grid-column: 1;
+                color: var(--muted);
+                font-size: 12px;
+                transform: translateY(-8px);
+            }
+            .raya {
+                grid-column: 2/-1;
+                border-top: 1px solid var(--line);
+            }
+            .slot,
+            .free,
+            .pausa {
+                margin: 2px 0;
+                border-radius: 10px;
+                z-index: 1;
+                overflow: hidden;
+                line-height: 1.3;
+            }
+            .slot {
+                padding: 5px 8px;
+                display: flex;
+                align-items: flex-start;
+                gap: 8px;
+                border: 1px solid
+                    color-mix(in srgb, currentColor 18%, transparent);
+                border-radius: 12px;
+            }
+            .slot b {
+                display: block;
+            }
+            .slot small {
+                opacity: 0.85;
+            }
+            .slot.corta {
+                align-items: center;
+                padding-block: 0;
+            }
+            .slot.corta small {
+                display: none;
+            }
+            .slot > span {
+                flex: 1;
+            }
+            .free {
+                border: 1.5px dashed #0f766e55;
+                background: #0f766e08;
+                color: var(--p);
+                padding: 0 10px;
+                text-align: left;
+                font-size: 12px;
+            }
+            .pausa {
+                grid-column: 2/-1;
+                display: grid;
+                place-items: center;
+                color: var(--muted);
+                background: repeating-linear-gradient(
+                    45deg,
+                    #f1f3f4 0 8px,
+                    #fafbfb 8px 16px
+                );
+            }
+            .ahora {
+                grid-column: 1/-1;
+                grid-row: 8;
+                align-self: start;
+                height: 1px;
+                background: #e8837a;
+                margin-left: 40px;
+                position: relative;
+            }
+            .ahora::after {
+                content: '';
+                position: absolute;
+                left: 0;
+                top: -3px;
+                width: 7px;
+                height: 7px;
+                border-radius: 50%;
+                background: #e8837a;
+            }
+            .solido .slot {
+                border-color: transparent;
+            }
+            .solido .slot.conf {
+                background: #a9d9d3;
+                color: #0b3f3a;
+            }
+            .solido .slot.aten {
+                background: #b9deb9;
+                color: #14432a;
+            }
+            .solido .slot.prog {
+                background: #bccbf5;
+                color: #1c2f6b;
+            }
+            .solido .slot.noas {
+                background: #f5d597;
+                color: #5a3803;
+            }
+            .solido .rail {
+                background: #12282a;
+            }
+            [role='tablist'] {
+                display: flex;
+                gap: 4px;
+                border-bottom: 1px solid var(--line);
+                position: relative;
+            }
+            [role='tab'] {
+                border: 0;
+                background: none;
+                border-radius: 0;
+                color: var(--muted);
+                flex: 0 0 110px;
+            }
+            [role='tab'][aria-selected='true'] {
+                color: var(--p);
+                font-weight: 600;
+            }
+            .ind {
+                position: absolute;
+                bottom: -1px;
+                left: 0;
+                width: 110px;
+                height: 3px;
+                background: var(--p);
+                transition: transform 0.22s ease;
+            }
+            .panels {
+                min-height: 230px;
+                padding-top: 12px;
+            }
+            [role='tabpanel'] {
+                animation: in 0.22s ease;
+            }
+            @keyframes in {
+                from {
+                    opacity: 0.3;
+                    transform: translateX(var(--from, 12px));
+                }
+            }
+            .ic {
+                width: 18px;
+                height: 18px;
+                flex: none;
+                fill: none;
+                stroke: currentColor;
+                stroke-width: 1.8;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+            }
+            .chip {
+                display: grid;
+                place-items: center;
+                width: 36px;
+                height: 36px;
+                border-radius: 10px;
+                background: var(--soft);
+                color: var(--p);
+                flex: none;
+            }
+            .item {
+                display: flex;
+                gap: 12px;
+                align-items: center;
+            }
+            .item > .fill {
+                flex: 1;
+                min-width: 0;
+            }
+            .avatar {
+                width: 56px;
+                height: 56px;
+                border-radius: 50%;
+                background: var(--p);
+                color: #fff;
+                display: grid;
+                place-items: center;
+                font-weight: 700;
+                font-size: 18px;
+                flex: none;
+            }
+            .datos {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+                gap: 14px;
+                margin: 16px 0 0;
+            }
+            .datos small {
+                display: block;
+                color: var(--muted);
+            }
+            .linea {
+                list-style: none;
+                margin: 0;
+                padding: 0;
+            }
+            .linea li {
+                padding: 10px 0;
+                border-bottom: 1px solid var(--line);
+            }
+            .fecha {
+                width: 52px;
+                text-align: center;
+                border-radius: 10px;
+                background: var(--soft);
+                color: var(--p);
+                padding: 4px 0;
+                line-height: 1.1;
+                flex: none;
+            }
+            .fecha b {
+                display: block;
+                font-size: 18px;
+            }
+            .badge {
+                display: inline-flex;
+                gap: 4px;
+                align-items: center;
+            }
+            .badge .ic {
+                width: 13px;
+                height: 13px;
+            }
+            .nota {
+                border: 1px solid var(--line);
+                border-radius: 10px;
+                padding: 12px;
+                margin-bottom: 8px;
+            }
+            .vacio {
+                text-align: center;
+                padding: 16px;
+            }
+            .vacio svg {
+                width: 120px;
+                height: 90px;
+            }
+            .alerta {
+                display: flex;
+                gap: 12px;
+                border-radius: 12px;
+                padding: 14px;
+                margin-bottom: 10px;
+            }
+            .a1 {
+                background: #fff8eb;
+                border: 1px solid #f3d9a4;
+            }
+            .a1 .chip {
+                background: #fde9bf;
+                color: #92580a;
+            }
+            .a2 {
+                background: var(--card);
+                border: 1px solid var(--line);
+                box-shadow: 0 8px 24px #1f252918;
+            }
+            .a2 .chip {
+                background: #fdecec;
+                color: #b42318;
+                border-radius: 50%;
+            }
+            /* Lista desplegable con el estilo de la app; donde no haya soporte queda el select nativo */
+            @supports (appearance: base-select) {
+                select,
+                ::picker(select) {
+                    appearance: base-select;
+                }
+                select {
+                    min-height: 0;
+                    min-width: 220px;
+                    justify-content: space-between;
+                    align-items: center;
+                    gap: 10px;
+                    border-radius: 10px;
+                    cursor: pointer;
+                }
+                select:hover,
+                select:open {
+                    border-color: var(--p);
+                }
+                select::picker-icon {
+                    content: '';
+                    width: 7px;
+                    height: 7px;
+                    border: solid var(--p);
+                    border-width: 0 2px 2px 0;
+                    transform: translateY(-2px) rotate(45deg);
+                }
+                ::picker(select) {
+                    margin-block: 6px;
+                    padding: 6px;
+                    background: var(--card);
+                    border: 1px solid var(--line);
+                    border-radius: 12px;
+                    box-shadow: 0 14px 34px #0f766e2b;
+                }
+                option {
+                    min-height: 0;
+                    gap: 10px;
+                    padding: 7px 10px;
+                    border-radius: 8px;
+                    cursor: pointer;
+                    font-weight: 400;
+                }
+                option:hover,
+                option:focus-visible {
+                    background: var(--soft);
+                    outline: 0;
+                }
+                option:checked {
+                    background: var(--soft);
+                    color: var(--p);
+                    font-weight: 600;
+                }
+                option::checkmark {
+                    order: 1;
+                    margin-left: auto;
+                }
+            }
+            @media (max-width: 600px) {
+                .app {
+                    grid-template-columns: 1fr;
+                }
+                .rail {
+                    flex-direction: row;
+                    justify-content: center;
+                    padding: 8px;
+                }
+                .cuerpo {
+                    padding: 12px;
+                }
+                [role='tab'],
+                .ind {
+                    flex-basis: 33.33%;
+                    width: 33.33%;
+                }
+            }
+            @media (prefers-reduced-motion: reduce) {
+                * {
+                    animation: none !important;
+                    transition: none !important;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <svg hidden>
+            <symbol id="i-home" viewBox="0 0 24 24">
+                <path d="m3 11 9-7 9 7M5 10v10h14V10" />
+            </symbol>
+            <symbol id="i-id" viewBox="0 0 24 24">
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <circle cx="9" cy="11" r="2" />
+                <path d="M6 16c.6-2 5.4-2 6 0M15 10h3M15 14h3" />
+            </symbol>
+            <symbol id="i-cal" viewBox="0 0 24 24">
+                <rect x="4" y="5" width="16" height="15" rx="2" />
+                <path d="M4 10h16M8 3v4M16 3v4" />
+            </symbol>
+            <symbol id="i-phone" viewBox="0 0 24 24">
+                <path
+                    d="M5 4h4l2 5-3 2a12 12 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"
+                />
+            </symbol>
+            <symbol id="i-mail" viewBox="0 0 24 24">
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <path d="m3 7 9 6 9-6" />
+            </symbol>
+            <symbol id="i-clock" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l3 2" />
+            </symbol>
+            <symbol id="i-check" viewBox="0 0 24 24">
+                <path d="m5 12 5 5 9-10" />
+            </symbol>
+            <symbol id="i-alert" viewBox="0 0 24 24">
+                <path d="M12 4 2 20h20zM12 10v4M12 17v.5" />
+            </symbol>
+            <symbol id="i-x" viewBox="0 0 24 24">
+                <path d="M6 6l12 12M18 6 6 18" />
+            </symbol>
+            <symbol id="i-note" viewBox="0 0 24 24">
+                <path d="M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h5" />
+            </symbol>
+        </svg>
+        <main>
+            <h1>[Nombre del producto] · muestrario</h1>
+            <p class="muted">
+                Todos los datos son ficticios. Paleta: verde azulado. Elige una
+                fuente:
+            </p>
+            <div class="row" id="fuentes">
+                <button aria-pressed="true">
+                    Combinada (Jakarta + Figtree)
+                </button>
+                <button aria-pressed="false">Plus Jakarta Sans</button>
+                <button aria-pressed="false">Figtree</button>
+            </div>
+
+            <h2>Agenda</h2>
+            <div class="row" id="estilos" style="margin-bottom: 10px">
+                <button aria-pressed="true">Clara</button
+                ><button aria-pressed="false">Color intenso</button>
+            </div>
+            <div class="card app" id="agenda">
+                <div class="rail" aria-hidden="true">
+                    <span class="" title="Inicio"
+                        ><svg class="ic" aria-hidden="true">
+                            <use href="#i-home" /></svg></span
+                    ><span class="on" title="Agenda"
+                        ><svg class="ic" aria-hidden="true">
+                            <use href="#i-cal" /></svg></span
+                    ><span class="" title="Pacientes"
+                        ><svg class="ic" aria-hidden="true">
+                            <use href="#i-id" /></svg></span
+                    ><span class="" title="Reportes"
+                        ><svg class="ic" aria-hidden="true">
+                            <use href="#i-note" /></svg
+                    ></span>
+                </div>
+                <div class="cuerpo">
+                    <div class="cab">
+                        <div>
+                            <h3>Jueves, 18 de diciembre</h3>
+                            <span class="muted">Sede Centro</span>
+                        </div>
+                        <div class="row">
+                            <button aria-label="Día anterior">‹</button
+                            ><button>Hoy</button
+                            ><button aria-label="Día siguiente">›</button
+                            ><button aria-pressed="true">Día</button
+                            ><button aria-pressed="false">Semana</button
+                            ><button class="primary">+ Nueva cita</button>
+                        </div>
+                    </div>
+                    <div class="row filtros">
+                        <select id="fdoc" aria-label="Filtrar por profesional">
+                            <option value="">Todos los profesionales</option>
+                            <option>Dra. Pérez</option>
+                            <option>Dr. Gómez</option>
+                            <option>Dra. Rojas</option>
+                        </select>
+                        <select id="fesp" aria-label="Filtrar por especialidad">
+                            <option value="">Todas las especialidades</option>
+                            <option>Medicina general</option>
+                            <option>Fisioterapia</option>
+                            <option>Odontología</option>
+                        </select>
+                        <span class="muted" id="fnada" role="status"></span>
+                    </div>
+                    <div class="kpis">
+                        <span class="kpi"
+                            ><svg class="ic" aria-hidden="true">
+                                <use href="#i-cal" /></svg
+                            ><b data-k="todas">0</b>Citas</span
+                        ><span class="kpi"
+                            ><svg class="ic" aria-hidden="true">
+                                <use href="#i-check" /></svg
+                            ><b data-k="aten">0</b>Atendidas</span
+                        ><span class="kpi"
+                            ><svg class="ic" aria-hidden="true">
+                                <use href="#i-check" /></svg
+                            ><b data-k="conf">0</b>Confirmadas</span
+                        ><span class="kpi"
+                            ><svg class="ic" aria-hidden="true">
+                                <use href="#i-clock" /></svg
+                            ><b data-k="libres">0</b>Libres</span
+                        ><span class="kpi"
+                            ><svg class="ic" aria-hidden="true">
+                                <use href="#i-alert" /></svg
+                            ><b data-k="noas">0</b>Ausentes</span
+                        >
+                    </div>
+                    <div class="scroll">
+                        <div class="agenda">
+                            <span style="grid-row: 1; grid-column: 1"></span>
+                            <div
+                                class="doc"
+                                style="grid-column: 2; grid-row: 1"
+                            >
+                                <span class="avatar" aria-hidden="true"
+                                    >LP</span
+                                >
+                                <div>
+                                    <b>Dra. Pérez</b
+                                    ><small>Medicina general</small>
+                                </div>
+                            </div>
+                            <div
+                                class="doc"
+                                style="grid-column: 3; grid-row: 1"
+                            >
+                                <span class="avatar" aria-hidden="true"
+                                    >CG</span
+                                >
+                                <div>
+                                    <b>Dr. Gómez</b><small>Fisioterapia</small>
+                                </div>
+                            </div>
+                            <div
+                                class="doc"
+                                style="grid-column: 4; grid-row: 1"
+                            >
+                                <span class="avatar" aria-hidden="true"
+                                    >MR</span
+                                >
+                                <div>
+                                    <b>Dra. Rojas</b><small>Odontología</small>
+                                </div>
+                            </div>
+                            <span class="hora" style="grid-row: 2">8:00</span
+                            ><span class="raya" style="grid-row: 2"></span
+                            ><span class="hora" style="grid-row: 4">8:30</span
+                            ><span class="raya" style="grid-row: 4"></span
+                            ><span class="hora" style="grid-row: 6">9:00</span
+                            ><span class="raya" style="grid-row: 6"></span
+                            ><span class="hora" style="grid-row: 8">9:30</span
+                            ><span class="raya" style="grid-row: 8"></span
+                            ><span class="hora" style="grid-row: 10">10:00</span
+                            ><span class="raya" style="grid-row: 10"></span
+                            ><span class="hora" style="grid-row: 12">10:30</span
+                            ><span class="raya" style="grid-row: 12"></span
+                            ><span class="hora" style="grid-row: 14">11:00</span
+                            ><span class="raya" style="grid-row: 14"></span
+                            ><span class="hora" style="grid-row: 16">11:30</span
+                            ><span class="raya" style="grid-row: 16"></span>
+                            <div
+                                class="slot aten"
+                                style="grid-column: 2; grid-row: 2/span 2"
+                            >
+                                <span
+                                    ><b>Ana Ruiz</b
+                                    ><small>Consulta · 8:00</small></span
+                                ><svg class="ic" aria-hidden="true">
+                                    <use href="#i-check" />
+                                </svg>
+                            </div>
+                            <div
+                                class="slot aten corta"
+                                style="grid-column: 2; grid-row: 4/span 1"
+                            >
+                                <span
+                                    ><b>Pedro Sol</b
+                                    ><small>Control · 8:30</small></span
+                                ><svg class="ic" aria-hidden="true">
+                                    <use href="#i-check" />
+                                </svg>
+                            </div>
+                            <div
+                                class="slot noas"
+                                style="grid-column: 2; grid-row: 6/span 2"
+                            >
+                                <span
+                                    ><b>Juan Mora</b
+                                    ><small>Consulta · 9:00</small></span
+                                ><svg class="ic" aria-hidden="true">
+                                    <use href="#i-alert" />
+                                </svg>
+                            </div>
+                            <div
+                                class="slot conf"
+                                style="grid-column: 2; grid-row: 8/span 2"
+                            >
+                                <span
+                                    ><b>Sara Peña</b
+                                    ><small>Consulta · 9:30</small></span
+                                ><svg class="ic" aria-hidden="true">
+                                    <use href="#i-check" />
+                                </svg>
+                            </div>
+                            <button
+                                class="free"
+                                style="grid-column: 2; grid-row: 12/span 2"
+                            >
+                                + Libre 10:30
+                            </button>
+                            <div
+                                class="slot prog"
+                                style="grid-column: 2; grid-row: 14/span 2"
+                            >
+                                <span
+                                    ><b>Hugo Vera</b
+                                    ><small>Consulta · 11:00</small></span
+                                ><svg class="ic" aria-hidden="true">
+                                    <use href="#i-clock" />
+                                </svg>
+                            </div>
+                            <div
+                                class="slot aten"
+                                style="grid-column: 3; grid-row: 2/span 4"
+                            >
+                                <span
+                                    ><b>Luis Díaz</b
+                                    ><small>Terapia · 8:00</small></span
+                                ><svg class="ic" aria-hidden="true">
+                                    <use href="#i-check" />
+                                </svg>
+                            </div>
+                            <div
+                                class="slot conf"
+                                style="grid-column: 3; grid-row: 7/span 4"
+                            >
+                                <span
+                                    ><b>Marta Gil</b
+                                    ><small>Terapia · 9:15</small></span
+                                ><svg class="ic" aria-hidden="true">
+                                    <use href="#i-check" />
+                                </svg>
+                            </div>
+                            <button
+                                class="free"
+                                style="grid-column: 3; grid-row: 12/span 2"
+                            >
+                                + Libre 10:30
+                            </button>
+                            <div
+                                class="slot prog"
+                                style="grid-column: 3; grid-row: 14/span 3"
+                            >
+                                <span
+                                    ><b>Irene Paz</b
+                                    ><small>Terapia · 11:00</small></span
+                                ><svg class="ic" aria-hidden="true">
+                                    <use href="#i-clock" />
+                                </svg>
+                            </div>
+                            <div
+                                class="slot aten"
+                                style="grid-column: 4; grid-row: 3/span 3"
+                            >
+                                <span
+                                    ><b>Nora Cruz</b
+                                    ><small>Limpieza · 8:15</small></span
+                                ><svg class="ic" aria-hidden="true">
+                                    <use href="#i-check" />
+                                </svg>
+                            </div>
+                            <button
+                                class="free"
+                                style="grid-column: 4; grid-row: 6/span 2"
+                            >
+                                + Libre 9:00
+                            </button>
+                            <div
+                                class="slot conf"
+                                style="grid-column: 4; grid-row: 8/span 4"
+                            >
+                                <span
+                                    ><b>Iván Lora</b
+                                    ><small>Resina · 9:30</small></span
+                                ><svg class="ic" aria-hidden="true">
+                                    <use href="#i-check" />
+                                </svg>
+                            </div>
+                            <div
+                                class="slot prog"
+                                style="grid-column: 4; grid-row: 14/span 2"
+                            >
+                                <span
+                                    ><b>Elsa Ríos</b
+                                    ><small>Valoración · 11:00</small></span
+                                ><svg class="ic" aria-hidden="true">
+                                    <use href="#i-clock" />
+                                </svg>
+                            </div>
+                            <div class="pausa" style="grid-row: 17/span 1">
+                                Almuerzo · 11:45
+                            </div>
+                            <div
+                                class="ahora"
+                                style="grid-row: 8"
+                                aria-hidden="true"
+                            ></div>
+                        </div>
+                    </div>
+                    <div class="row" style="margin-top: 12px">
+                        <span class="badge prog"
+                            ><svg class="ic" aria-hidden="true">
+                                <use href="#i-clock" /></svg
+                            >Programada</span
+                        ><span class="badge conf"
+                            ><svg class="ic" aria-hidden="true">
+                                <use href="#i-check" /></svg
+                            >Confirmada</span
+                        ><span class="badge aten"
+                            ><svg class="ic" aria-hidden="true">
+                                <use href="#i-check" /></svg
+                            >Atendida</span
+                        ><span class="badge noas"
+                            ><svg class="ic" aria-hidden="true">
+                                <use href="#i-alert" /></svg
+                            >No asistió</span
+                        >
+                    </div>
+                </div>
+            </div>
+
+            <h2>Botones, campos y estados</h2>
+            <div class="card">
+                <div class="row">
+                    <button class="primary">Agendar cita</button
+                    ><button>Reprogramar</button
+                    ><button class="ghost">Ver ficha</button
+                    ><button disabled>Deshabilitado</button>
+                </div>
+                <div class="row" style="margin-top: 12px">
+                    <label
+                        >Paciente<input placeholder="Nombre o documento"
+                    /></label>
+                    <label
+                        >Servicio<select>
+                            <option>Consulta (30 min)</option>
+                            <option>Control (15 min)</option>
+                        </select></label
+                    >
+                </div>
+                <div class="row" style="margin-top: 12px">
+                    <span class="badge prog"
+                        ><svg class="ic" aria-hidden="true">
+                            <use href="#i-clock" /></svg
+                        >Programada</span
+                    ><span class="badge conf"
+                        ><svg class="ic" aria-hidden="true">
+                            <use href="#i-check" /></svg
+                        >Confirmada</span
+                    ><span class="badge aten"
+                        ><svg class="ic" aria-hidden="true">
+                            <use href="#i-check" /></svg
+                        >Atendida</span
+                    ><span class="badge noas"
+                        ><svg class="ic" aria-hidden="true">
+                            <use href="#i-alert" /></svg
+                        >No asistió</span
+                    ><span class="badge canc"
+                        ><svg class="ic" aria-hidden="true">
+                            <use href="#i-x" /></svg
+                        >Cancelada</span
+                    >
+                </div>
+            </div>
+
+            <h2>Pestañas de la ficha (usa ← → Inicio Fin)</h2>
+            <div class="card">
+                <div role="tablist" aria-label="Ficha del paciente">
+                    <button
+                        role="tab"
+                        id="t0"
+                        aria-controls="p0"
+                        aria-selected="true"
+                    >
+                        Datos
+                    </button>
+                    <button
+                        role="tab"
+                        id="t1"
+                        aria-controls="p1"
+                        aria-selected="false"
+                        tabindex="-1"
+                    >
+                        Citas
+                    </button>
+                    <button
+                        role="tab"
+                        id="t2"
+                        aria-controls="p2"
+                        aria-selected="false"
+                        tabindex="-1"
+                    >
+                        Notas
+                    </button>
+                    <span class="ind" aria-hidden="true"></span>
+                </div>
+                <div class="panels">
+                    <div
+                        role="tabpanel"
+                        id="p0"
+                        aria-labelledby="t0"
+                        tabindex="0"
+                    >
+                        <div class="item">
+                            <span class="avatar" aria-hidden="true">AR</span>
+                            <div class="fill">
+                                <h3 style="margin: 0; font-size: 18px">
+                                    Ana Ruiz
+                                </h3>
+                                <p class="muted">
+                                    Paciente desde marzo de 2026
+                                </p>
+                            </div>
+                            <button class="primary">Agendar</button>
+                        </div>
+                        <div class="datos">
+                            <div class="item">
+                                <span class="chip"
+                                    ><svg class="ic" aria-hidden="true">
+                                        <use href="#i-id" /></svg
+                                ></span>
+                                <div><small>Documento</small>CC 000000001</div>
+                            </div>
+                            <div class="item">
+                                <span class="chip"
+                                    ><svg class="ic" aria-hidden="true">
+                                        <use href="#i-cal" /></svg
+                                ></span>
+                                <div><small>Edad</small>34 años</div>
+                            </div>
+                            <div class="item">
+                                <span class="chip"
+                                    ><svg class="ic" aria-hidden="true">
+                                        <use href="#i-phone" /></svg
+                                ></span>
+                                <div><small>Teléfono</small>300 000 0000</div>
+                            </div>
+                            <div class="item">
+                                <span class="chip"
+                                    ><svg class="ic" aria-hidden="true">
+                                        <use href="#i-mail" /></svg
+                                ></span>
+                                <div><small>Correo</small>ana@ejemplo.test</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div
+                        role="tabpanel"
+                        id="p1"
+                        aria-labelledby="t1"
+                        tabindex="0"
+                        hidden
+                    >
+                        <ul class="linea">
+                            <li class="item">
+                                <span class="fecha"><b>18</b>dic</span>
+                                <div class="fill">
+                                    <b>Control</b><br /><span class="muted"
+                                        >Dra. Pérez · 8:00</span
+                                    >
+                                </div>
+                                <span class="badge conf"
+                                    ><svg class="ic" aria-hidden="true">
+                                        <use href="#i-check" /></svg
+                                    >Confirmada</span
+                                >
+                            </li>
+                            <li class="item">
+                                <span class="fecha"><b>12</b>dic</span>
+                                <div class="fill">
+                                    <b>Consulta</b><br /><span class="muted"
+                                        >Dra. Pérez · 9:30</span
+                                    >
+                                </div>
+                                <span class="badge aten"
+                                    ><svg class="ic" aria-hidden="true">
+                                        <use href="#i-check" /></svg
+                                    >Atendida</span
+                                >
+                            </li>
+                            <li class="item">
+                                <span class="fecha"><b>04</b>nov</span>
+                                <div class="fill">
+                                    <b>Consulta</b><br /><span class="muted"
+                                        >Dr. Gómez · 10:00</span
+                                    >
+                                </div>
+                                <span class="badge canc"
+                                    ><svg class="ic" aria-hidden="true">
+                                        <use href="#i-x" /></svg
+                                    >Cancelada</span
+                                >
+                            </li>
+                            <li class="item">
+                                <span class="fecha"><b>01</b>sep</span>
+                                <div class="fill">
+                                    <b>Control</b><br /><span class="muted"
+                                        >Dra. Pérez · 8:30</span
+                                    >
+                                </div>
+                                <span class="badge noas"
+                                    ><svg class="ic" aria-hidden="true">
+                                        <use href="#i-alert" /></svg
+                                    >No asistió</span
+                                >
+                            </li>
+                        </ul>
+                    </div>
+                    <div
+                        role="tabpanel"
+                        id="p2"
+                        aria-labelledby="t2"
+                        tabindex="0"
+                        hidden
+                    >
+                        <div class="nota item">
+                            <span class="chip"
+                                ><svg class="ic" aria-hidden="true">
+                                    <use href="#i-note" /></svg
+                            ></span>
+                            <div class="fill">
+                                <b>Consulta · 12 dic</b>
+                                <p>
+                                    Dolor lumbar hace 3 días. Se indica
+                                    fisioterapia.
+                                </p>
+                                <span class="muted"
+                                    >Dra. Pérez · solo visible para quien la
+                                    escribió</span
+                                >
+                            </div>
+                        </div>
+                        <div class="vacio">
+                            <svg viewBox="0 0 120 90" aria-hidden="true">
+                                <circle
+                                    cx="60"
+                                    cy="45"
+                                    r="42"
+                                    fill="var(--soft)"
+                                />
+                                <rect
+                                    x="38"
+                                    y="20"
+                                    width="44"
+                                    height="54"
+                                    rx="6"
+                                    fill="#fff"
+                                    stroke="var(--p)"
+                                    stroke-width="2"
+                                />
+                                <rect
+                                    x="50"
+                                    y="15"
+                                    width="20"
+                                    height="10"
+                                    rx="3"
+                                    fill="var(--p)"
+                                />
+                                <path
+                                    d="M47 38h26M47 48h26M47 58h16"
+                                    stroke="var(--p)"
+                                    stroke-width="3"
+                                    stroke-linecap="round"
+                                    opacity=".45"
+                                />
+                            </svg>
+                            <p class="muted">
+                                La cita del 18 dic aún no tiene nota.
+                            </p>
+                            <button class="primary">Agregar nota</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h2>Alertas aprobadas</h2>
+            <p class="muted">Choque de horario</p>
+            <div class="alerta a1" role="group">
+                <span class="chip"
+                    ><svg class="ic" aria-hidden="true">
+                        <use href="#i-alert" /></svg
+                ></span>
+                <div>
+                    <b>Ese horario está ocupado</b>
+                    <p>
+                        La Dra. Pérez ya tiene una cita de 8:00 a 8:30. Elige
+                        una hora libre:
+                    </p>
+                    <div class="row" style="margin-top: 8px">
+                        <button>8:30</button><button>9:30</button
+                        ><button>10:00</button>
+                    </div>
+                </div>
+            </div>
+            <p class="muted">Errores generales</p>
+            <div class="alerta a2" role="group">
+                <span class="chip"
+                    ><svg class="ic" aria-hidden="true"><use href="#i-x" /></svg
+                ></span>
+                <div>
+                    <b>No se pudo guardar la cita</b>
+                    <p>La Dra. Pérez ya tiene una cita de 8:00 a 8:30.</p>
+                    <div class="row" style="margin-top: 8px">
+                        <button class="primary">Cambiar hora</button
+                        ><button class="ghost">Descartar</button>
+                    </div>
+                </div>
+            </div>
+
+            <h2>Estado vacío</h2>
+            <div class="card vacio">
+                <p class="muted">Aquí va una ilustración (Gemini)</p>
+                <b>No hay citas hoy</b>
+                <p><button class="primary">Agendar cita</button></p>
+            </div>
+        </main>
+        <script>
+            const fuentes = document.querySelectorAll('#fuentes button');
+            fuentes.forEach(
+                (b) =>
+                    (b.onclick = () => {
+                        const combo = b.textContent.startsWith('Combinada');
+                        document.body.style.setProperty(
+                            '--t',
+                            `"${combo ? 'Plus Jakarta Sans' : b.textContent}"`,
+                        );
+                        document.body.style.setProperty(
+                            '--f',
+                            `"${combo ? 'Figtree' : b.textContent}"`,
+                        );
+                        fuentes.forEach((x) =>
+                            x.setAttribute('aria-pressed', x === b),
+                        );
+                    }),
+            );
+            const estilos = document.querySelectorAll('#estilos button');
+            estilos.forEach(
+                (b, i) =>
+                    (b.onclick = () => {
+                        const c = document.getElementById('agenda').classList;
+                        c.toggle('solido', i === 1);
+                        estilos.forEach((x) =>
+                            x.setAttribute('aria-pressed', x === b),
+                        );
+                    }),
+            );
+            const agenda = document.querySelector('.agenda');
+            const celdas = [
+                ...agenda.querySelectorAll('[style*="grid-column"]'),
+            ].filter((e) => e.style.gridColumnStart > 1);
+            celdas.forEach((e) => (e.dataset.col = e.style.gridColumnStart));
+            function filtrar() {
+                const doc = fdoc.value,
+                    esp = fesp.value;
+                const cols = [...agenda.querySelectorAll('.doc')]
+                    .filter(
+                        (d) =>
+                            (!doc ||
+                                d.querySelector('b').textContent === doc) &&
+                            (!esp ||
+                                d.querySelector('small').textContent === esp),
+                    )
+                    .map((d) => d.dataset.col);
+                celdas.forEach((e) => {
+                    const i = cols.indexOf(e.dataset.col);
+                    e.hidden = i < 0;
+                    if (i >= 0) e.style.gridColumn = i + 2;
+                });
+                agenda.hidden = !cols.length;
+                agenda.style.gridTemplateColumns = `48px repeat(${cols.length || 1},minmax(150px,1fr))`;
+                agenda.style.minWidth = cols.length < 3 ? '0' : '';
+                fnada.textContent = cols.length
+                    ? ''
+                    : 'Ningún profesional coincide con esos filtros.';
+                const visibles = (q) =>
+                    celdas.filter((e) => !e.hidden && e.matches(q)).length;
+                const q = {
+                    todas: '.slot',
+                    aten: '.aten',
+                    conf: '.conf',
+                    libres: '.free',
+                    noas: '.noas',
+                };
+                document
+                    .querySelectorAll('[data-k]')
+                    .forEach((b) => (b.textContent = visibles(q[b.dataset.k])));
+            }
+            fdoc.onchange = fesp.onchange = filtrar;
+            filtrar();
+            const tabs = [...document.querySelectorAll('[role=tab]')];
+            let actual = 0;
+            function activar(i) {
+                if (i === actual) return;
+                document
+                    .querySelector('.panels')
+                    .style.setProperty('--from', i > actual ? '12px' : '-12px');
+                tabs.forEach((t, n) => {
+                    t.setAttribute('aria-selected', n === i);
+                    t.tabIndex = n === i ? 0 : -1;
+                    document.getElementById('p' + n).hidden = n !== i;
+                });
+                document.querySelector('.ind').style.transform =
+                    `translateX(${i * 100}%)`;
+                // El indicador ignora el gap de 4px entre pestañas.
+                document.querySelector('.ind').style.left = i * 4 + 'px';
+                actual = i;
+            }
+            tabs.forEach((t, i) => {
+                t.onclick = () => activar(i);
+                t.onkeydown = (e) => {
+                    const n = {
+                        ArrowRight: (i + 1) % tabs.length,
+                        ArrowLeft: (i + tabs.length - 1) % tabs.length,
+                        Home: 0,
+                        End: tabs.length - 1,
+                    }[e.key];
+                    if (n === undefined) return;
+                    e.preventDefault();
+                    activar(n);
+                    tabs[n].focus();
+                };
+            });
+        </script>
+    </body>
+</html>
