@@ -67,6 +67,9 @@ return [
 
     'timezone' => 'UTC',
 
+    // Demo pública: muestra los botones de entrada de un clic. Nunca con datos reales.
+    'demo' => (bool) env('APP_DEMO', false),
+
     // Hora local de las sedes: las fechas se guardan en UTC y se escriben en esta zona.
     'clinic_timezone' => 'America/Bogota',
 
