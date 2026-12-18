@@ -19,6 +19,9 @@ class EnsureUserHasAccess
             return $next($request);
         }
 
+        // La API entra con token: no hay sesión que cerrar.
+        abort_unless($request->hasSession(), 403);
+
         Auth::guard('web')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

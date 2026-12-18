@@ -1,0 +1,96 @@
+{
+  "name": "Recordatorios de citas",
+  "nodes": [
+    {
+      "id": "1",
+      "name": "Cada 15 minutos",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0],
+      "parameters": { "rule": { "interval": [{ "field": "minutes", "minutesInterval": 15 }] } }
+    },
+    {
+      "id": "2",
+      "name": "Pendientes",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [220, 0],
+      "parameters": {
+        "url": "http://localhost:8000/api/reminders",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "Accept", "value": "application/json" }] },
+        "options": {}
+      }
+    },
+    {
+      "id": "3",
+      "name": "Enviar correo",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [440, 0],
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "fromEmail": "citas@example.com",
+        "toEmail": "={{ $json.to }}",
+        "subject": "={{ $json.subject }}",
+        "emailFormat": "text",
+        "text": "={{ $json.message }}",
+        "options": { "appendAttribution": false }
+      }
+    },
+    {
+      "id": "4",
+      "name": "Reportar enviado",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [660, -100],
+      "parameters": {
+        "method": "PATCH",
+        "url": "=http://localhost:8000/api/reminders/{{ $('Pendientes').item.json.id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "Accept", "value": "application/json" }] },
+        "sendBody": true,
+        "bodyParameters": { "parameters": [{ "name": "status", "value": "sent" }] },
+        "options": {}
+      }
+    },
+    {
+      "id": "5",
+      "name": "Reportar fallo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [660, 100],
+      "parameters": {
+        "method": "PATCH",
+        "url": "=http://localhost:8000/api/reminders/{{ $('Pendientes').item.json.id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "Accept", "value": "application/json" }] },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            { "name": "status", "value": "failed" },
+            { "name": "error", "value": "No se pudo enviar el correo." }
+          ]
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Cada 15 minutos": { "main": [[{ "node": "Pendientes", "type": "main", "index": 0 }]] },
+    "Pendientes": { "main": [[{ "node": "Enviar correo", "type": "main", "index": 0 }]] },
+    "Enviar correo": {
+      "main": [
+        [{ "node": "Reportar enviado", "type": "main", "index": 0 }],
+        [{ "node": "Reportar fallo", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": {}
+}
