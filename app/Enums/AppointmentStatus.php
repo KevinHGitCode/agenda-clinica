@@ -22,10 +22,10 @@ enum AppointmentStatus: string
             self::Scheduled => [self::Confirmed, self::Arrived, self::Attended, self::NoShow, self::Cancelled],
             self::Confirmed => [self::Arrived, self::Attended, self::NoShow, self::Cancelled],
             self::Arrived => [self::Confirmed, self::Attended, self::NoShow, self::Cancelled],
-            // Corregir un clic equivocado.
-            self::Attended => [self::NoShow],
+            // Llegó tarde o se marcó por error.
             self::NoShow => [self::Attended],
-            self::Cancelled => [],
+            // Ya hubo consulta: no se puede deshacer.
+            self::Attended, self::Cancelled => [],
         };
     }
 }

@@ -3,6 +3,7 @@ import {
     CalendarClock,
     Check,
     CheckCheck,
+    Copy,
     History,
     TriangleAlert,
     UserCheck,
@@ -20,6 +21,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { useClipboard } from '@/hooks/use-clipboard';
 import { show } from '@/routes/patients';
 import { getJson } from './booking-dialog';
 import { statuses, time } from './types';
@@ -42,6 +44,14 @@ type PatientData = {
 function PatientRecord({ id }: { id: number }) {
     const [record, setRecord] = useState<PatientData | null>(null);
     const [failed, setFailed] = useState(false);
+    const [, copy] = useClipboard();
+    const copyText = async (text: string, label: string | null) => {
+        if (await copy(text)) {
+            toast.success(`${label} copiado.`);
+        } else {
+            toast.error('No se pudo copiar.');
+        }
+    };
 
     useEffect(() => {
         const abort = new AbortController();
@@ -64,35 +74,57 @@ function PatientRecord({ id }: { id: number }) {
     const { patient } = record;
 
     return (
-        <section
-            aria-label="Ficha del paciente"
-            className="min-w-0 space-y-3 rounded-lg border p-3 text-sm"
-        >
-            <dl className="grid grid-cols-2 gap-3">
+        <div className="min-w-0 space-y-1">
+            <dl
+                aria-label="Datos del paciente"
+                className="grid grid-cols-2 gap-3 rounded-lg border p-3 text-sm"
+            >
                 {[
                     [
                         'Documento',
                         `${patient.document_type} ${patient.document_number}`,
+                        patient.document_number,
                     ],
-                    ['Edad', patient.age !== null && `${patient.age} años`],
-                    ['Teléfono', patient.phone],
-                    ['Correo', patient.email],
-                ].map(([label, value]) => (
-                    <div key={String(label)} className="min-w-0">
+                    [
+                        'Edad',
+                        patient.age === null ? null : `${patient.age} años`,
+                        null,
+                    ],
+                    ['Teléfono', patient.phone, patient.phone],
+                    ['Correo', patient.email, patient.email],
+                ].map(([label, value, copyable]) => (
+                    <div key={label} className="min-w-0">
                         <dt className="text-muted-foreground">{label}</dt>
-                        <dd className="break-words">
-                            {value || 'Sin registrar'}
+                        <dd className="break-all">
+                            {copyable ? (
+                                <button
+                                    type="button"
+                                    title={`Copiar ${label?.toLowerCase()}`}
+                                    onClick={() => copyText(copyable, label)}
+                                    className="group inline-flex cursor-pointer items-center gap-1.5 rounded text-left hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                                >
+                                    {value}
+                                    <Copy
+                                        aria-hidden="true"
+                                        className="size-3.5 shrink-0 text-muted-foreground group-hover:text-primary"
+                                    />
+                                </button>
+                            ) : (
+                                (value ?? 'Sin registrar')
+                            )}
                         </dd>
                     </div>
                 ))}
             </dl>
 
-            <Button asChild variant="outline" size="sm">
-                <Link href={show(id, { query: { tab: 'citas' } })}>
-                    <History /> Ver historial de citas
-                </Link>
-            </Button>
-        </section>
+            <div className="flex justify-end">
+                <Button asChild variant="link" size="sm" className="px-0">
+                    <Link href={show(id, { query: { tab: 'citas' } })}>
+                        <History /> Ver historial de citas
+                    </Link>
+                </Button>
+            </div>
+        </div>
     );
 }
 
@@ -187,14 +219,16 @@ export function AppointmentDialog({
                                     <CheckCheck /> Atendida
                                 </Button>
                             )}
-                        {started && status !== 'no_show' && (
-                            <Button
-                                className={action('no_show')}
-                                onClick={() => change('no_show')}
-                            >
-                                <TriangleAlert /> No asistió
-                            </Button>
-                        )}
+                        {started &&
+                            status !== 'no_show' &&
+                            status !== 'attended' && (
+                                <Button
+                                    className={action('no_show')}
+                                    onClick={() => change('no_show')}
+                                >
+                                    <TriangleAlert /> No asistió
+                                </Button>
+                            )}
                         {pending && (
                             <>
                                 {waiting && (

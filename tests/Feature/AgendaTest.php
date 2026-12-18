@@ -73,6 +73,17 @@ test('hours that already passed cannot be booked', function () {
     $this->post(route('agenda.store'), [...$this->data, 'time' => '10:15'])->assertSessionHasNoErrors();
 });
 
+test('an attended appointment cannot become a no show', function () {
+    $this->actingAs($this->reception);
+    $this->post(route('agenda.store'), $this->data);
+    $appointment = Appointment::sole();
+    $appointment->update(['status' => AppointmentStatus::Attended]);
+    $this->travelTo('2027-01-04 15:00:00');
+
+    $this->patch(route('agenda.status', $appointment), ['status' => 'no_show'])->assertSessionHasErrors('status');
+    expect($appointment->refresh()->status)->toBe(AppointmentStatus::Attended);
+});
+
 test('a doctor must offer the service and be active', function () {
     $this->actingAs($this->reception);
 
