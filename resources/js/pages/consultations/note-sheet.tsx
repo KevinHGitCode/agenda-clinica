@@ -3,6 +3,7 @@ import { CheckCheck, FilePen, Plus } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import ConsultationController from '@/actions/App/Http/Controllers/ConsultationController';
 import InputError from '@/components/input-error';
+import { NoteEditor } from '@/components/note-editor';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -25,9 +26,6 @@ import { draft as saveDraft } from '@/routes/consultations';
 const UNSUPPORTED =
     /[\x00-\x08\x0B\x0C\x0E-\x1F\x7F-\x9F\u200B\u200C\u200E\u200F\u2028-\u202E\u2060-\u2064\u2066-\u2069\uE000-\uF8FF\uFEFF\uFFF9-\uFFFB\uFFFD\u{F0000}-\u{10FFFF}\p{Cs}]/gu;
 const LIMIT = 5000;
-const EDITOR =
-    'w-full rounded-md border p-3 font-sans text-base leading-relaxed whitespace-pre-wrap break-words [scrollbar-gutter:stable]';
-
 export type Draft = { body: string; saved_at: string | null };
 
 /** Lo que aún no llegó al servidor, con la versión sobre la que se escribió. */
@@ -63,7 +61,8 @@ export function NoteSheet({
     const version = useRef(draft.saved_at);
     const latest = useRef(body);
     const queue = useRef(Promise.resolve());
-    const mirror = useRef<HTMLDivElement>(null);
+    // Cambiarla vuelve a cargar el editor con el texto actual.
+    const [revision, setRevision] = useState(0);
     const form = useForm({ body: '' });
 
     const change = (value: string) => {
@@ -207,39 +206,13 @@ export function NoteSheet({
                             });
                         }}
                     >
-                        <div className="relative min-h-0 flex-1">
-                            {/* Copia invisible detrás del texto: solo pinta las marcas. */}
-                            <div
-                                ref={mirror}
-                                aria-hidden="true"
-                                className={`${EDITOR} absolute inset-0 overflow-hidden border-transparent text-transparent`}
-                            >
-                                {parts.map((part, i) =>
-                                    i % 2 ? (
-                                        <mark
-                                            key={i}
-                                            className="bg-red-500 text-transparent shadow-[0_0_0_3px_var(--color-red-500)]"
-                                        >
-                                            {part}
-                                        </mark>
-                                    ) : (
-                                        part
-                                    ),
-                                )}{' '}
-                            </div>
-                            <textarea
-                                aria-label="Nota de hoy"
-                                aria-invalid={bad.length > 0}
-                                autoFocus
-                                value={body}
-                                onChange={(e) => change(e.target.value)}
-                                onScroll={(e) => {
-                                    mirror.current!.scrollTop =
-                                        e.currentTarget.scrollTop;
-                                }}
-                                className={`${EDITOR} relative size-full resize-none border-input bg-transparent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none`}
-                            />
-                        </div>
+                        <NoteEditor
+                            key={revision}
+                            value={body}
+                            onChange={change}
+                            unsupported={UNSUPPORTED}
+                            invalid={bad.length > 0}
+                        />
 
                         {bad.length > 0 && (
                             <div
@@ -264,9 +237,10 @@ export function NoteSheet({
                                     type="button"
                                     size="sm"
                                     variant="outline"
-                                    onClick={() =>
-                                        change(body.replace(UNSUPPORTED, ''))
-                                    }
+                                    onClick={() => {
+                                        change(body.replace(UNSUPPORTED, ''));
+                                        setRevision((r) => r + 1);
+                                    }}
                                 >
                                     Quitar marcados
                                 </Button>

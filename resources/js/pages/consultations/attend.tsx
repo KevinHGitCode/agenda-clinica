@@ -1,6 +1,8 @@
 import { Head, Link } from '@inertiajs/react';
 import { useState } from 'react';
+import { NoteText } from '@/components/note-text';
 import { Button } from '@/components/ui/button';
+import { plainNote } from '@/lib/note-format';
 import { index } from '@/routes/consultations';
 import { show } from '@/routes/patients';
 import { NoteSheet } from './note-sheet';
@@ -84,7 +86,7 @@ export default function Attend({
                                                 <td className="p-3">
                                                     {n.service}
                                                     <span className="block truncate text-muted-foreground">
-                                                        {n.body}
+                                                        {plainNote(n.body)}
                                                     </span>
                                                 </td>
                                             </tr>
@@ -131,9 +133,10 @@ export default function Attend({
                                 <h3 className="font-medium">
                                     {note.date} · {note.service}
                                 </h3>
-                                <p className="mt-2 text-sm break-words whitespace-pre-wrap">
-                                    {note.body}
-                                </p>
+                                <NoteText
+                                    body={note.body}
+                                    className="mt-2 text-sm"
+                                />
                             </article>
                         )}
                     </div>

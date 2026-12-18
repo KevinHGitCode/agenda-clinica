@@ -2,6 +2,7 @@ import { Form } from '@inertiajs/react';
 import { useState } from 'react';
 import ClinicalNoteController from '@/actions/App/Http/Controllers/ClinicalNoteController';
 import InputError from '@/components/input-error';
+import { NoteText } from '@/components/note-text';
 import { Button } from '@/components/ui/button';
 
 export type Visit = {
@@ -45,9 +46,7 @@ export function Notes({ visits }: { visits: Visit[] }) {
                                 key={note.id}
                                 className="rounded-lg bg-muted/60 p-3 text-sm"
                             >
-                                <p className="break-words whitespace-pre-wrap">
-                                    {note.body}
-                                </p>
+                                <NoteText body={note.body} />
                                 <p className="mt-1 text-xs text-muted-foreground">
                                     {format.format(new Date(note.created_at))}
                                 </p>
