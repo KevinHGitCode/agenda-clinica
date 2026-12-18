@@ -16,11 +16,11 @@ type Props = {
         date: string;
         service: string;
         doctor: string;
-        notes: string[];
     }[];
+    notes: { id: number; date: string; service: string; body: string }[];
 };
 
-export default function Attend({ current, date, history }: Props) {
+export default function Attend({ current, date, history, notes }: Props) {
     const form = useForm({ body: '' });
     const open = isPending(current.status) && current.can_be_seen;
 
@@ -41,6 +41,33 @@ export default function Attend({ current, date, history }: Props) {
                         className="space-y-4 rounded-xl border bg-card p-4 md:p-6"
                     >
                         <PatientHeader current={current} />
+
+                        <div>
+                            <h3 className="mb-2 font-medium">
+                                Tus notas anteriores
+                            </h3>
+                            {notes.length === 0 ? (
+                                <p className="text-sm text-muted-foreground">
+                                    Aún no has escrito notas de este paciente.
+                                </p>
+                            ) : (
+                                <ul className="max-h-64 space-y-2 overflow-y-auto">
+                                    {notes.map((note) => (
+                                        <li
+                                            key={note.id}
+                                            className="rounded-lg bg-muted/60 p-3 text-sm"
+                                        >
+                                            <b>
+                                                {note.date} · {note.service}
+                                            </b>
+                                            <p className="break-words whitespace-pre-wrap">
+                                                {note.body}
+                                            </p>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </div>
 
                         {open && (
                             <form
@@ -97,14 +124,6 @@ export default function Attend({ current, date, history }: Props) {
                                         <span className="block text-muted-foreground">
                                             {visit.doctor}
                                         </span>
-                                        {visit.notes.map((body, i) => (
-                                            <p
-                                                key={i}
-                                                className="mt-1 rounded-lg bg-muted/60 p-2 break-words whitespace-pre-wrap"
-                                            >
-                                                {body}
-                                            </p>
-                                        ))}
                                     </li>
                                 ))}
                             </ul>

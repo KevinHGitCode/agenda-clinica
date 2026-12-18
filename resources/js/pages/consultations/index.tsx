@@ -6,6 +6,7 @@ import AppointmentController from '@/actions/App/Http/Controllers/AppointmentCon
 import DatePicker from '@/components/date-picker';
 import Heading from '@/components/heading';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { statuses } from '@/pages/agenda/types';
 import { index, show as attend } from '@/routes/consultations';
 import { isPending, PatientHeader, StatusBadge } from './patient';
@@ -77,7 +78,7 @@ export default function Consultations({
                     </div>
                 </div>
 
-                <div className="grid items-start gap-4 lg:grid-cols-[22rem_1fr]">
+                <div className="max-w-3xl">
                     <div className="space-y-3">
                         <div
                             role="group"
@@ -136,24 +137,35 @@ export default function Consultations({
                         </ol>
                     </div>
 
-                    {current ? (
-                        <PatientCard key={current.id} current={current} />
-                    ) : (
-                        <div className="rounded-xl border bg-card p-8 text-center text-muted-foreground">
-                            <p>Elige un paciente de la lista.</p>
-                            {next && (
-                                <Button
-                                    className="mt-4"
-                                    onClick={() => open(date, next.id)}
-                                >
-                                    Atender a {next.patient}
-                                </Button>
-                            )}
-                        </div>
-                    )}
+                    <PatientDialog
+                        current={current}
+                        onClose={() => open(date)}
+                    />
                 </div>
             </div>
         </>
+    );
+}
+
+function PatientDialog({
+    current,
+    onClose,
+}: {
+    current: Detail | null;
+    onClose: () => void;
+}) {
+    return (
+        <Dialog
+            open={current !== null}
+            onOpenChange={(value) => !value && onClose()}
+        >
+            <DialogContent
+                aria-describedby={undefined}
+                className="max-h-[90vh] overflow-y-auto"
+            >
+                {current && <PatientCard current={current} />}
+            </DialogContent>
+        </Dialog>
     );
 }
 
@@ -161,11 +173,13 @@ function PatientCard({ current }: { current: Detail }) {
     const open = isPending(current.status) && current.can_be_seen;
 
     return (
-        <section
-            aria-label={`Ficha de ${current.patient}`}
-            className="order-first space-y-4 rounded-xl border bg-card p-4 md:p-6 lg:order-none"
-        >
-            <PatientHeader current={current} />
+        <div className="min-w-0 space-y-4">
+            <DialogTitle className="sr-only">
+                Ficha de {current.patient}
+            </DialogTitle>
+            <div className="pt-4">
+                <PatientHeader current={current} />
+            </div>
 
             {isPending(current.status) && !current.can_be_seen && (
                 <p className="text-sm text-muted-foreground">
@@ -208,7 +222,7 @@ function PatientCard({ current }: { current: Detail }) {
                     </Button>
                 )}
             </div>
-        </section>
+        </div>
     );
 }
 

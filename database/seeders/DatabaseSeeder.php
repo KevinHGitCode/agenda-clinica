@@ -133,8 +133,13 @@ class DatabaseSeeder extends Seeder
                                     'cancel_reason' => $status === AppointmentStatus::Cancelled ? 'El paciente avisó que no puede asistir.' : null,
                                 ]);
 
-                                if ($status === AppointmentStatus::Attended && $count % 5 === 0) {
-                                    $note = $appointment->clinicalNotes()->make(['body' => 'Nota de demostración: evolución favorable, control en un mes.']);
+                                if ($status === AppointmentStatus::Attended) {
+                                    $note = $appointment->clinicalNotes()->make(['body' => [
+                                        'Nota de demostración: evolución favorable, control en un mes.',
+                                        'Nota de demostración: refiere molestias leves. Se dan indicaciones y ejercicios en casa.',
+                                        'Nota de demostración: examen sin hallazgos relevantes. Continúa igual.',
+                                        'Nota de demostración: mejora frente a la visita anterior. Se programa seguimiento.',
+                                    ][$count % 4]]);
                                     $note->doctor()->associate($doctor);
                                     $note->save();
                                 }

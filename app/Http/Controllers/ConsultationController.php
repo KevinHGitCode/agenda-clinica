@@ -52,20 +52,28 @@ class ConsultationController extends Controller
         return Inertia::render('consultations/attend', [
             'current' => $this->detail($appointment),
             'date' => $appointment->starts_at->setTimezone($zone)->toDateString(),
-            // Se ve quién lo atendió y cuándo; las notas, solo las propias.
-            'history' => Appointment::with(['service', 'doctor.user', 'clinicalNotes' => fn ($q) => $q->where('doctor_id', $doctorId)->oldest()])
+            // Las notas, solo las propias.
+            'notes' => ClinicalNote::with('appointment.service')
+                ->where('doctor_id', $doctorId)
+                ->whereRelation('appointment', 'patient_id', $appointment->patient->getKey())
+                ->latest()->latest('id')->limit(20)->get()
+                ->map(fn (ClinicalNote $note) => [
+                    'id' => $note->getKey(),
+                    'body' => $note->getAttribute('body'),
+                    'date' => $note->appointment->starts_at->setTimezone($zone)->format('d/m/Y'),
+                    'service' => $note->appointment->service->name,
+                ]),
+            // De las consultas se ve quién atendió y cuándo, con cualquier médico.
+            'history' => Appointment::with(['service', 'doctor.user'])
                 ->where('patient_id', $appointment->patient->getKey())
                 ->whereKeyNot($appointment->getKey())
-                ->whereNot('status', AppointmentStatus::Cancelled)
-                ->where(fn ($q) => $q->where('status', AppointmentStatus::Attended)
-                    ->orWhereHas('clinicalNotes', fn ($notes) => $notes->where('doctor_id', $doctorId)))
+                ->where('status', AppointmentStatus::Attended)
                 ->latest('starts_at')->limit(20)->get()
                 ->map(fn (Appointment $a) => [
                     'id' => $a->getKey(),
                     'date' => $a->starts_at->setTimezone($zone)->format('d/m/Y'),
                     'service' => $a->service->name,
                     'doctor' => $a->doctor->user->name,
-                    'notes' => $a->clinicalNotes->map(fn (ClinicalNote $note) => $note->getAttribute('body'))->values(),
                 ]),
         ]);
     }

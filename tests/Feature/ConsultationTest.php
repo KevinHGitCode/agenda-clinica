@@ -66,7 +66,7 @@ test('the attention view shows past visits with only the own notes', function ()
 
     $this->actingAs($this->doctor)->get(route('consultations.show', $this->appointment))
         ->assertInertia(fn ($page) => $page->component('consultations/attend')
-            ->has('history', 2)->where('history.0.notes', ['mía'])->where('history.1.notes', []));
+            ->has('history', 2)->has('notes', 1)->where('notes.0.body', 'mía'));
 
     foreach ([$foreign->doctor->user, $this->reception, User::factory()->admin()->create()] as $user) {
         $this->actingAs($user)->get(route('consultations.show', $this->appointment))->assertForbidden();
