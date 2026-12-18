@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { Check, Clock } from 'lucide-react';
 import AppLogoIcon from '@/components/app-logo-icon';
+import Wordmark from '@/components/wordmark';
 import { home } from '@/routes';
 import type { AuthLayoutProps } from '@/types';
 
@@ -23,9 +24,9 @@ export default function AuthSimpleLayout({
                 className="hidden flex-col justify-center gap-8 bg-[#0d5c56] p-12 text-white lg:flex"
             >
                 <div>
-                    <p className="font-brand text-5xl font-bold">Amis</p>
-                    <p className="font-medium text-white/80">
-                        Tu recepcionista
+                    <Wordmark className="text-6xl [&_svg]:text-white" />
+                    <p className="mt-2 font-brand text-2xl text-white/80">
+                        tu recepcionista
                     </p>
                     <p className="mt-2 max-w-sm text-white/80">
                         Citas sin cruces, recordatorios automáticos y la ficha

@@ -1,7 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 import { BellRing, CalendarCheck, Stethoscope } from 'lucide-react';
-import AppLogoIcon from '@/components/app-logo-icon';
 import { Button } from '@/components/ui/button';
+import Wordmark from '@/components/wordmark';
 import { login } from '@/routes';
 
 const features = [
@@ -29,12 +29,9 @@ export default function Welcome({ demo }: { demo: boolean }) {
 
             <div className="flex min-h-svh flex-col bg-background">
                 <header className="mx-auto flex w-full max-w-5xl items-center justify-between p-6">
-                    <span className="flex items-center gap-2">
-                        <AppLogoIcon className="size-7 fill-current text-primary" />
-                        <span className="font-brand text-3xl font-bold">
-                            Amis
-                        </span>
-                        <span className="text-sm font-normal text-muted-foreground">
+                    <span className="flex items-baseline gap-3">
+                        <Wordmark className="text-4xl" />
+                        <span className="font-brand text-xl text-muted-foreground">
                             tu recepcionista
                         </span>
                     </span>

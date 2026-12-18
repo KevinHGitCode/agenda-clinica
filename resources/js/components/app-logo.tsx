@@ -1,20 +1,12 @@
-import { usePage } from '@inertiajs/react';
-
 import AppLogoIcon from '@/components/app-logo-icon';
+import Wordmark from '@/components/wordmark';
 
 export default function AppLogo() {
-    const { name } = usePage().props;
-
     return (
         <>
-            <div className="flex aspect-square size-8 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground">
-                <AppLogoIcon className="size-5 fill-current" />
-            </div>
-            <div className="ml-1 grid flex-1 text-left text-sm">
-                <span className="truncate font-brand text-2xl leading-tight font-bold">
-                    {name}
-                </span>
-            </div>
+            {/* Menú plegado: solo la A. */}
+            <AppLogoIcon className="hidden size-7! shrink-0 fill-current text-sidebar-primary group-data-[collapsible=icon]:block" />
+            <Wordmark className="text-3xl group-data-[collapsible=icon]:hidden [&_svg]:text-sidebar-primary" />
         </>
     );
 }
