@@ -52,7 +52,7 @@ class User extends Authenticatable implements MustVerifyEmail
     protected function avatar(): Attribute
     {
         return Attribute::get(function (): ?string {
-            $path = 'images/avatars/'.Str::before($this->email, '@').'.svg';
+            $path = 'images/avatars/'.Str::before($this->email, '@').'.jpg';
 
             return Str::endsWith($this->email, '@ejemplo.test') && is_file(public_path($path)) ? "/$path" : null;
         });
