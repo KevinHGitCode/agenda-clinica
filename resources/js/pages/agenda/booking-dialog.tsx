@@ -44,7 +44,7 @@ type Props = {
 
 type Found = { id: number; name: string; document: string };
 
-async function getJson<T>(url: string, signal: AbortSignal): Promise<T> {
+export async function getJson<T>(url: string, signal: AbortSignal): Promise<T> {
     const response = await fetch(url, {
         headers: { Accept: 'application/json' },
         signal,

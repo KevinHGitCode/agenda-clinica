@@ -48,6 +48,17 @@ test('a doctor only sees their own patients and cannot change them', function ()
     $this->put(route('patients.update', $mine), $this->data)->assertForbidden();
 });
 
+test('the agenda popup gets the record as json, without clinical notes', function () {
+    $doctor = Doctor::factory()->create();
+    $mine = Appointment::factory()->create(['doctor_id' => $doctor->id])->patient;
+    $other = Appointment::factory()->create()->patient;
+    $this->actingAs($doctor->user);
+
+    $this->getJson(route('patients.show', $mine))->assertOk()
+        ->assertJsonPath('patient.id', $mine->id)->assertJsonCount(1, 'appointments')->assertJsonMissingPath('visits');
+    $this->getJson(route('patients.show', $other))->assertForbidden();
+});
+
 test('a doctor without a doctor profile sees no patients', function () {
     Appointment::factory()->create();
     $this->actingAs(User::factory()->doctor()->create());

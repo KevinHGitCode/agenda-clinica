@@ -9,6 +9,7 @@ use App\Models\Appointment;
 use App\Models\ClinicalNote;
 use App\Models\Patient;
 use App\Models\User;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -35,11 +36,11 @@ class PatientController extends Controller
         ]);
     }
 
-    public function show(Request $request, Patient $patient): Response
+    public function show(Request $request, Patient $patient): Response|JsonResponse
     {
         Gate::authorize('view', $patient);
 
-        return Inertia::render('patients/show', [
+        $data = [
             'patient' => $this->present($patient),
             'appointments' => $patient->appointments()->with(['service', 'doctor.user'])->latest('starts_at')->limit(50)->get()
                 ->map(fn (Appointment $appointment) => [
@@ -49,8 +50,14 @@ class PatientController extends Controller
                     'doctor' => $appointment->doctor->user->name,
                     'status' => $appointment->status->value,
                 ]),
-            'visits' => $this->visits($request->user(), $patient),
-        ]);
+        ];
+
+        // La agenda pide la ficha para su ventana emergente: sin notas clínicas.
+        if ($request->wantsJson()) {
+            return response()->json($data)->header('Vary', 'Accept');
+        }
+
+        return Inertia::render('patients/show', [...$data, 'visits' => $this->visits($request->user(), $patient)]);
     }
 
     public function store(PatientRequest $request): RedirectResponse
