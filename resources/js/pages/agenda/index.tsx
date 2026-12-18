@@ -129,14 +129,19 @@ export default function Agenda({
             <Head title="Agenda" />
 
             <div className="p-4 md:p-6">
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                    <Heading
-                        title={title.charAt(0).toUpperCase() + title.slice(1)}
-                        description={
-                            sites.find((s) => s.id === siteId)?.name ??
-                            'Sin sedes activas'
-                        }
-                    />
+                <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
+                    {/* Ancho fijo: el largo de la fecha no debe mover los botones. */}
+                    <div className="w-72 [&>header]:mb-0">
+                        <Heading
+                            title={
+                                title.charAt(0).toUpperCase() + title.slice(1)
+                            }
+                            description={
+                                sites.find((s) => s.id === siteId)?.name ??
+                                'Sin sedes activas'
+                            }
+                        />
+                    </div>
                     <div className="flex flex-wrap items-center gap-2">
                         <Button
                             variant="outline"
@@ -163,8 +168,12 @@ export default function Agenda({
                             value={date}
                             onChange={go}
                         />
-                        {siteId && date >= today && (
-                            <Button onClick={() => setBooking({})}>
+                        {siteId && (
+                            // En días pasados se oculta sin soltar su espacio.
+                            <Button
+                                className={date < today ? 'invisible' : ''}
+                                onClick={() => setBooking({})}
+                            >
                                 <Plus /> Nueva cita
                             </Button>
                         )}
