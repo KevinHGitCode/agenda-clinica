@@ -48,12 +48,35 @@ const roles = [
     },
 ] as const;
 
+// Dibujos de fondo en los márgenes: [archivo, altura en la página, lado, giro].
+const doodles = [
+    ['calendario', 'top-[24%]', 'left', '-rotate-6'],
+    ['estetoscopio', 'top-[31%]', 'right', 'rotate-12'],
+    ['reloj', 'top-[43%]', 'left', 'rotate-6'],
+    ['planta', 'top-[52%]', 'right', '-rotate-6'],
+    ['portapapeles', 'top-[62%]', 'left', '-rotate-12'],
+    ['cafe', 'top-[72%]', 'right', 'rotate-6'],
+    ['sillon', 'top-[81%]', 'left', 'rotate-3'],
+    ['timbre', 'top-[91%]', 'right', '-rotate-12'],
+] as const;
+
 export default function Welcome({ demo }: { demo: boolean }) {
     return (
         <>
             <Head title="Citas para consultorios" />
 
-            <div className="flex min-h-svh flex-col bg-background">
+            <div className="relative isolate flex min-h-svh flex-col overflow-hidden bg-background">
+                {/* Solo en pantallas anchas: en el resto taparían el contenido. */}
+                {doodles.map(([name, top, side, turn]) => (
+                    <img
+                        key={name}
+                        src={`/images/doodles/${name}.webp`}
+                        alt=""
+                        loading="lazy"
+                        className={`pointer-events-none absolute -z-10 hidden w-24 opacity-45 xl:block dark:opacity-25 ${top} ${turn} ${side === 'left' ? 'left-[max(1rem,calc(50%-42rem))]' : 'right-[max(1rem,calc(50%-42rem))]'}`}
+                    />
+                ))}
+
                 <header className="mx-auto flex w-full max-w-5xl items-center justify-between p-6">
                     <span className="flex items-baseline gap-3">
                         <Wordmark className="text-4xl" />
