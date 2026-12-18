@@ -1,9 +1,10 @@
-import { Head, setLayoutProps, usePage } from '@inertiajs/react';
-import { Cake, IdCard, Mail, Pencil, Phone } from 'lucide-react';
+import { Head, Link, setLayoutProps, usePage } from '@inertiajs/react';
+import { ArrowLeft, Cake, IdCard, Mail, Pencil, Phone } from 'lucide-react';
 import { useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { show as attend } from '@/routes/consultations';
 import { index, show } from '@/routes/patients';
 import { Notes } from './notes';
 import type { Visit } from './notes';
@@ -49,6 +50,8 @@ export default function ShowPatient({
     // La agenda enlaza directo al historial con ?tab=citas.
     const { url } = usePage();
     const [tab, setTab] = useState(url.includes('tab=citas') ? 1 : 0);
+    // Solo quien llega desde una atención tiene cómo volver a ella.
+    const attention = url.match(/[?&]atencion=(\d+)/)?.[1];
     const [editing, setEditing] = useState(false);
     const name = `${patient.first_name} ${patient.last_name}`;
 
@@ -94,6 +97,13 @@ export default function ShowPatient({
             <Head title={name} />
 
             <div className="p-4 md:p-6">
+                {attention && (
+                    <Button asChild variant="link" className="mb-2 px-0">
+                        <Link href={attend(Number(attention))}>
+                            <ArrowLeft /> Volver a la atención
+                        </Link>
+                    </Button>
+                )}
                 <div className="rounded-xl border bg-card p-4 md:p-6">
                     <div className="mb-4 flex flex-wrap items-center gap-4">
                         <span

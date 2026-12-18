@@ -102,21 +102,27 @@ export default function Attend({
                                 variant="link"
                                 className="mr-auto px-0"
                             >
-                                <Link href={show(current.patient_id)}>
+                                <Link
+                                    href={show(current.patient_id, {
+                                        query: { atencion: current.id },
+                                    })}
+                                >
                                     Ver ficha completa
                                 </Link>
                             </Button>
-                            <Button asChild variant="outline">
-                                <Link href={index({ query: { date } })}>
-                                    {writable ? 'Cancelar' : 'Regresar'}
-                                </Link>
-                            </Button>
-                            {writable && (
+                            {writable ? (
                                 <NoteSheet
                                     key={current.id}
                                     id={current.id}
                                     draft={draft}
+                                    backHref={index.url({ query: { date } })}
                                 />
+                            ) : (
+                                <Button asChild variant="outline">
+                                    <Link href={index({ query: { date } })}>
+                                        Regresar
+                                    </Link>
+                                </Button>
                             )}
                         </div>
 

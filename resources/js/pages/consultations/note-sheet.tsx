@@ -1,9 +1,17 @@
-import { router, useForm } from '@inertiajs/react';
+import { Link, router, useForm } from '@inertiajs/react';
 import { CheckCheck, FilePen, Plus } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import ConsultationController from '@/actions/App/Http/Controllers/ConsultationController';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import {
     Sheet,
     SheetContent,
@@ -34,7 +42,17 @@ function unsent(key: string, draft: Draft): string | null {
     }
 }
 
-export function NoteSheet({ id, draft }: { id: number; draft: Draft }) {
+/** Los botones de la atención: salir (avisa si hay nota empezada) y escribir. */
+export function NoteSheet({
+    id,
+    draft,
+    backHref,
+}: {
+    id: number;
+    draft: Draft;
+    backHref: string;
+}) {
+    const [leaving, setLeaving] = useState(false);
     const key = `nota-borrador-${id}`;
     const [body, setBody] = useState(() => unsent(key, draft) ?? draft.body);
     const [state, setState] = useState<'idle' | 'saving' | 'saved' | 'error'>(
@@ -133,130 +151,165 @@ export function NoteSheet({ id, draft }: { id: number; draft: Draft }) {
     );
 
     return (
-        <Sheet>
-            <SheetTrigger asChild>
-                <Button>
-                    {body ? <FilePen /> : <Plus />}
-                    {body ? 'Continuar nota' : 'Nueva nota'}
+        <>
+            {body ? (
+                <Button variant="outline" onClick={() => setLeaving(true)}>
+                    Cancelar
                 </Button>
-            </SheetTrigger>
-            <SheetContent
-                aria-describedby={undefined}
-                className="w-full gap-0 sm:max-w-3xl"
-            >
-                <SheetHeader>
-                    <SheetTitle>Nota de la consulta</SheetTitle>
-                </SheetHeader>
-                <form
-                    className="flex min-h-0 flex-1 flex-col gap-3 p-4 pt-0"
-                    onSubmit={(e) => {
-                        e.preventDefault();
-                        form.transform(() => ({ body }));
-                        form.post(ConsultationController.finish.url(id), {
-                            onSuccess: () => localStorage.removeItem(key),
-                        });
-                    }}
+            ) : (
+                <Button asChild variant="outline">
+                    <Link href={backHref}>Cancelar</Link>
+                </Button>
+            )}
+            <Dialog open={leaving} onOpenChange={setLeaving}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Tienes una nota en proceso</DialogTitle>
+                        <DialogDescription>
+                            ¿Seguro que quieres salir? No se perderá: podrás
+                            continuarla después.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <DialogFooter>
+                        <Button
+                            variant="outline"
+                            onClick={() => setLeaving(false)}
+                        >
+                            Seguir aquí
+                        </Button>
+                        <Button asChild>
+                            <Link href={backHref}>Salir</Link>
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+            <Sheet>
+                <SheetTrigger asChild>
+                    <Button>
+                        {body ? <FilePen /> : <Plus />}
+                        {body ? 'Continuar nota' : 'Nueva nota'}
+                    </Button>
+                </SheetTrigger>
+                <SheetContent
+                    aria-describedby={undefined}
+                    className="w-full gap-0 sm:max-w-3xl"
                 >
-                    <div className="relative min-h-0 flex-1">
-                        {/* Copia invisible detrás del texto: solo pinta las marcas. */}
-                        <div
-                            ref={mirror}
-                            aria-hidden="true"
-                            className={`${EDITOR} absolute inset-0 overflow-hidden border-transparent text-transparent`}
-                        >
-                            {parts.map((part, i) =>
-                                i % 2 ? (
-                                    <mark
-                                        key={i}
-                                        className="bg-red-500 text-transparent shadow-[0_0_0_3px_var(--color-red-500)]"
-                                    >
-                                        {part}
-                                    </mark>
-                                ) : (
-                                    part
-                                ),
-                            )}{' '}
+                    <SheetHeader>
+                        <SheetTitle>Nota de la consulta</SheetTitle>
+                    </SheetHeader>
+                    <form
+                        className="flex min-h-0 flex-1 flex-col gap-3 p-4 pt-0"
+                        onSubmit={(e) => {
+                            e.preventDefault();
+                            form.transform(() => ({ body }));
+                            form.post(ConsultationController.finish.url(id), {
+                                onSuccess: () => localStorage.removeItem(key),
+                            });
+                        }}
+                    >
+                        <div className="relative min-h-0 flex-1">
+                            {/* Copia invisible detrás del texto: solo pinta las marcas. */}
+                            <div
+                                ref={mirror}
+                                aria-hidden="true"
+                                className={`${EDITOR} absolute inset-0 overflow-hidden border-transparent text-transparent`}
+                            >
+                                {parts.map((part, i) =>
+                                    i % 2 ? (
+                                        <mark
+                                            key={i}
+                                            className="bg-red-500 text-transparent shadow-[0_0_0_3px_var(--color-red-500)]"
+                                        >
+                                            {part}
+                                        </mark>
+                                    ) : (
+                                        part
+                                    ),
+                                )}{' '}
+                            </div>
+                            <textarea
+                                aria-label="Nota de hoy"
+                                aria-invalid={bad.length > 0}
+                                autoFocus
+                                value={body}
+                                onChange={(e) => change(e.target.value)}
+                                onScroll={(e) => {
+                                    mirror.current!.scrollTop =
+                                        e.currentTarget.scrollTop;
+                                }}
+                                className={`${EDITOR} relative size-full resize-none border-input bg-transparent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none`}
+                            />
                         </div>
-                        <textarea
-                            aria-label="Nota de hoy"
-                            aria-invalid={bad.length > 0}
-                            autoFocus
-                            value={body}
-                            onChange={(e) => change(e.target.value)}
-                            onScroll={(e) => {
-                                mirror.current!.scrollTop =
-                                    e.currentTarget.scrollTop;
-                            }}
-                            className={`${EDITOR} relative size-full resize-none border-input bg-transparent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none`}
-                        />
-                    </div>
 
-                    {bad.length > 0 && (
-                        <div
-                            role="alert"
-                            className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"
-                        >
-                            <span>
-                                No se puede guardar: hay {bad.length}{' '}
-                                {bad.length === 1
-                                    ? 'carácter marcado'
-                                    : 'caracteres marcados'}{' '}
-                                en rojo (
-                                {bad
-                                    .slice(0, 3)
-                                    .map((b) => `línea ${b.line}: ${b.code}`)
-                                    .join(', ')}
-                                {bad.length > 3 && '…'}).
-                            </span>
+                        {bad.length > 0 && (
+                            <div
+                                role="alert"
+                                className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"
+                            >
+                                <span>
+                                    No se puede guardar: hay {bad.length}{' '}
+                                    {bad.length === 1
+                                        ? 'carácter marcado'
+                                        : 'caracteres marcados'}{' '}
+                                    en rojo (
+                                    {bad
+                                        .slice(0, 3)
+                                        .map(
+                                            (b) => `línea ${b.line}: ${b.code}`,
+                                        )
+                                        .join(', ')}
+                                    {bad.length > 3 && '…'}).
+                                </span>
+                                <Button
+                                    type="button"
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={() =>
+                                        change(body.replace(UNSUPPORTED, ''))
+                                    }
+                                >
+                                    Quitar marcados
+                                </Button>
+                            </div>
+                        )}
+                        <InputError message={form.errors.body} />
+
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                            <p
+                                role="status"
+                                className="text-sm text-muted-foreground"
+                            >
+                                {
+                                    {
+                                        idle: 'El borrador se guarda solo.',
+                                        saving: 'Guardando borrador…',
+                                        saved: 'Borrador guardado.',
+                                        error: 'Sin conexión con el servidor: queda en este equipo.',
+                                    }[state]
+                                }{' '}
+                                <span
+                                    className={
+                                        body.length > LIMIT
+                                            ? 'font-semibold text-destructive'
+                                            : ''
+                                    }
+                                >
+                                    {body.length}/{LIMIT}
+                                </span>
+                            </p>
                             <Button
-                                type="button"
-                                size="sm"
-                                variant="outline"
-                                onClick={() =>
-                                    change(body.replace(UNSUPPORTED, ''))
+                                disabled={
+                                    form.processing ||
+                                    bad.length > 0 ||
+                                    body.length > LIMIT
                                 }
                             >
-                                Quitar marcados
+                                <CheckCheck /> Guardar y finalizar atención
                             </Button>
                         </div>
-                    )}
-                    <InputError message={form.errors.body} />
-
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                        <p
-                            role="status"
-                            className="text-sm text-muted-foreground"
-                        >
-                            {
-                                {
-                                    idle: 'El borrador se guarda solo.',
-                                    saving: 'Guardando borrador…',
-                                    saved: 'Borrador guardado.',
-                                    error: 'Sin conexión con el servidor: queda en este equipo.',
-                                }[state]
-                            }{' '}
-                            <span
-                                className={
-                                    body.length > LIMIT
-                                        ? 'font-semibold text-destructive'
-                                        : ''
-                                }
-                            >
-                                {body.length}/{LIMIT}
-                            </span>
-                        </p>
-                        <Button
-                            disabled={
-                                form.processing ||
-                                bad.length > 0 ||
-                                body.length > LIMIT
-                            }
-                        >
-                            <CheckCheck /> Guardar y finalizar atención
-                        </Button>
-                    </div>
-                </form>
-            </SheetContent>
-        </Sheet>
+                    </form>
+                </SheetContent>
+            </Sheet>
+        </>
     );
 }
