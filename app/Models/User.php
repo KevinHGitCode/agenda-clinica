@@ -7,12 +7,14 @@ use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Sanctum\HasApiTokens;
 
@@ -38,6 +40,23 @@ class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable, TwoFactorAuthenticatable;
+
+    /** @var list<string> */
+    protected $appends = ['avatar'];
+
+    /**
+     * Retrato ilustrado de las cuentas demo; las demás muestran sus iniciales.
+     *
+     * @return Attribute<non-falsy-string|null, never>
+     */
+    protected function avatar(): Attribute
+    {
+        return Attribute::get(function (): ?string {
+            $path = 'images/avatars/'.Str::before($this->email, '@').'.svg';
+
+            return Str::endsWith($this->email, '@ejemplo.test') && is_file(public_path($path)) ? "/$path" : null;
+        });
+    }
 
     /**
      * Get the attributes that should be cast.

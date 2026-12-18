@@ -28,7 +28,11 @@ export function NavAdmin({ items }: { items: NavItem[] }) {
     };
 
     return (
-        <Collapsible open={open || iconsOnly} onOpenChange={toggle}>
+        <Collapsible
+            open={open || iconsOnly}
+            onOpenChange={toggle}
+            className="mt-3 border-t border-sidebar-border pt-3 group-data-[collapsible=icon]:mt-1 group-data-[collapsible=icon]:pt-1"
+        >
             <CollapsibleTrigger className="group/admin mx-2 flex h-8 w-[calc(100%-1rem)] items-center justify-between rounded-md px-2 text-xs font-medium text-sidebar-foreground/70 outline-hidden group-data-[collapsible=icon]:hidden hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring">
                 Administración
                 <ChevronDown

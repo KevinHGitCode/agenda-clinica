@@ -46,3 +46,8 @@ test('one click demo access only works when enabled', function (Role $role) {
     $this->post(route('demo.login', $role))->assertRedirect(route('dashboard'));
     expect(auth()->user()->role)->toBe($role);
 })->with(Role::cases());
+
+test('only demo accounts get a portrait', function () {
+    expect(User::factory()->make(['email' => 'perez@ejemplo.test'])->avatar)->toBe('/images/avatars/perez.svg')
+        ->and(User::factory()->make(['email' => 'perez@example.com'])->avatar)->toBeNull();
+});

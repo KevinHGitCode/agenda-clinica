@@ -3,7 +3,7 @@ export type User = {
     name: string;
     email: string;
     role: 'admin' | 'doctor' | 'reception' | null;
-    avatar?: string;
+    avatar?: string | null;
     email_verified_at: string | null;
     two_factor_enabled?: boolean;
     created_at: string;
