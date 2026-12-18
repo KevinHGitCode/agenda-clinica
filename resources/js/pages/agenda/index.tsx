@@ -20,6 +20,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { index } from '@/routes/agenda';
+import { AgendaColumn, PX } from './agenda-column';
 import { AppointmentDialog } from './appointment-dialog';
 import { BookingDialog } from './booking-dialog';
 import type { Booking } from './booking-dialog';
@@ -35,8 +36,6 @@ type Props = {
     columns: Column[];
     doctors: Doctor[];
 };
-
-const PX = 2; // alto en píxeles de cada minuto
 
 const shift = (date: string, days: number) => {
     const d = new Date(`${date}T12:00:00Z`);
@@ -280,102 +279,22 @@ export default function Agenda({
                             </div>
 
                             {visible.map((column, n) => (
-                                <section
+                                <AgendaColumn
                                     key={column.id}
-                                    aria-label={column.name}
-                                    className="min-w-44 flex-1"
-                                >
-                                    <h2 className="h-12 text-center leading-tight">
-                                        <span className="block font-semibold">
-                                            {column.name}
-                                        </span>
-                                        <span className="text-xs text-muted-foreground">
-                                            {column.specialty}
-                                        </span>
-                                    </h2>
-                                    <div
-                                        className="relative rounded-lg bg-muted/50"
-                                        style={{ height: (to - from) * PX }}
-                                    >
-                                        {current !== null && (
-                                            <div
-                                                aria-hidden="true"
-                                                className={`pointer-events-none absolute -inset-x-1 z-[5] h-px bg-[#e8837a] ${n === 0 ? 'before:absolute before:-top-[3px] before:left-0 before:size-[7px] before:rounded-full before:bg-[#e8837a]' : ''}`}
-                                                style={{
-                                                    top: (current - from) * PX,
-                                                }}
-                                            />
-                                        )}
-                                        {slots(column.gaps).map(
-                                            ({ start, end, past }) => (
-                                                <button
-                                                    key={start}
-                                                    type="button"
-                                                    disabled={past}
-                                                    onClick={() =>
-                                                        setBooking({
-                                                            doctorId: column.id,
-                                                            start,
-                                                        })
-                                                    }
-                                                    className="absolute inset-x-1 cursor-pointer overflow-hidden rounded-lg border border-dashed border-primary/40 bg-primary/5 px-2 text-left text-xs text-primary hover:bg-primary/10 disabled:cursor-default disabled:border-border disabled:bg-transparent disabled:text-muted-foreground/60"
-                                                    style={{
-                                                        top:
-                                                            (start - from) *
-                                                                PX +
-                                                            2,
-                                                        height:
-                                                            (end - start) * PX -
-                                                            4,
-                                                    }}
-                                                >
-                                                    {past ? '' : '+ '}Libre{' '}
-                                                    {time(start)}
-                                                </button>
-                                            ),
-                                        )}
-                                        {column.appointments.map((a) => {
-                                            const status = statuses[a.status];
-                                            const Icon = status.icon;
-
-                                            return (
-                                                <button
-                                                    key={a.id}
-                                                    type="button"
-                                                    onClick={() =>
-                                                        setSelected(a)
-                                                    }
-                                                    aria-label={`${a.patient}, ${time(a.start)}, ${status.label}`}
-                                                    className={`absolute inset-x-1 z-10 flex cursor-pointer items-start gap-2 overflow-hidden rounded-xl px-2 py-0.5 text-left text-sm leading-tight ${status.color}`}
-                                                    style={{
-                                                        top:
-                                                            (a.start - from) *
-                                                                PX +
-                                                            2,
-                                                        height:
-                                                            (a.end - a.start) *
-                                                                PX -
-                                                            4,
-                                                    }}
-                                                >
-                                                    <span className="min-w-0 flex-1">
-                                                        <b className="block truncate">
-                                                            {a.patient}
-                                                        </b>
-                                                        {a.end - a.start >=
-                                                            20 && (
-                                                            <span className="block truncate text-xs opacity-85">
-                                                                {a.service} ·{' '}
-                                                                {time(a.start)}
-                                                            </span>
-                                                        )}
-                                                    </span>
-                                                    <Icon className="mt-0.5 size-4 shrink-0" />
-                                                </button>
-                                            );
-                                        })}
-                                    </div>
-                                </section>
+                                    column={column}
+                                    slots={slots(column.gaps)}
+                                    from={from}
+                                    to={to}
+                                    current={current}
+                                    first={n === 0}
+                                    onBook={(start) =>
+                                        setBooking({
+                                            doctorId: column.id,
+                                            start,
+                                        })
+                                    }
+                                    onSelect={setSelected}
+                                />
                             ))}
                         </div>
                     </div>

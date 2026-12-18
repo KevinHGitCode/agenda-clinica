@@ -1,5 +1,10 @@
-import { Head, Link } from '@inertiajs/react';
+import { Form, Head, Link } from '@inertiajs/react';
 import { BellRing, CalendarCheck, Stethoscope } from 'lucide-react';
+import DemoLoginController from '@/actions/App/Http/Controllers/DemoLoginController';
+import {
+    AgendaPreview,
+    ConsultationPreview,
+} from '@/components/landing-preview';
 import { Button } from '@/components/ui/button';
 import Wordmark from '@/components/wordmark';
 import { login } from '@/routes';
@@ -22,6 +27,27 @@ const features = [
     },
 ];
 
+const roles = [
+    {
+        role: 'reception',
+        avatar: 'recepcion',
+        title: 'Recepción',
+        text: 'Agenda, confirma llegadas y encuentra a cada paciente al instante.',
+    },
+    {
+        role: 'doctor',
+        avatar: 'perez',
+        title: 'Médico',
+        text: 'Ve su fila del día, sus notas anteriores y escribe sin perder nada.',
+    },
+    {
+        role: 'admin',
+        avatar: 'admin',
+        title: 'Administrador',
+        text: 'Gestiona médicos, sedes y usuarios, y saca los reportes.',
+    },
+] as const;
+
 export default function Welcome({ demo }: { demo: boolean }) {
     return (
         <>
@@ -40,7 +66,7 @@ export default function Welcome({ demo }: { demo: boolean }) {
                     </Button>
                 </header>
 
-                <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center gap-12 p-6">
+                <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center gap-16 p-6">
                     <section className="grid items-center gap-8 text-center md:grid-cols-[1fr_auto] md:text-left">
                         <div>
                             <h1 className="text-3xl font-bold text-balance md:text-5xl">
@@ -66,6 +92,71 @@ export default function Welcome({ demo }: { demo: boolean }) {
                                 className="h-44 w-auto md:h-80"
                             />
                         </div>
+                    </section>
+
+                    <section className="space-y-4">
+                        <h2 className="text-center text-2xl font-bold text-balance">
+                            El día completo, de un vistazo
+                        </h2>
+                        <AgendaPreview />
+                    </section>
+
+                    <section className="grid items-center gap-8 md:grid-cols-2">
+                        <div className="text-center md:text-left">
+                            <h2 className="text-2xl font-bold text-balance">
+                                La consulta, sin papeles
+                            </h2>
+                            <p className="mt-3 text-muted-foreground">
+                                El médico ve los datos del paciente y deja su
+                                nota con formato. El borrador se guarda solo
+                                mientras escribe.
+                            </p>
+                        </div>
+                        <ConsultationPreview />
+                    </section>
+
+                    <section className="space-y-4">
+                        <h2 className="text-center text-2xl font-bold">
+                            Para cada quien
+                        </h2>
+                        <ul className="grid gap-4 md:grid-cols-3">
+                            {roles.map(({ role, avatar, title, text }) => (
+                                <li
+                                    key={role}
+                                    className="flex flex-col items-center rounded-xl border bg-card p-6 text-center"
+                                >
+                                    <img
+                                        src={`/images/avatars/${avatar}.jpg`}
+                                        alt=""
+                                        width={320}
+                                        height={320}
+                                        className="size-28 rounded-full"
+                                    />
+                                    <h3 className="mt-4 font-semibold">
+                                        {title}
+                                    </h3>
+                                    <p className="mt-1 flex-1 text-sm text-muted-foreground">
+                                        {text}
+                                    </p>
+                                    {demo && (
+                                        <Form
+                                            {...DemoLoginController.form(role)}
+                                            className="mt-4"
+                                        >
+                                            {({ processing }) => (
+                                                <Button
+                                                    variant="outline"
+                                                    disabled={processing}
+                                                >
+                                                    Entrar como{' '}
+                                                    {title.toLowerCase()}
+                                                </Button>
+                                            )}
+                                        </Form>
+                                    )}
+                                </li>
+                            ))}
+                        </ul>
                     </section>
 
                     <ul className="grid gap-4 md:grid-cols-3">
