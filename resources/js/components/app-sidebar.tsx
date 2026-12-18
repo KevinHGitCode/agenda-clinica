@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { LayoutGrid, MapPin } from 'lucide-react';
+import { LayoutGrid, MapPin, Users } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
 import { index as sites } from '@/routes/sites';
+import { index as users } from '@/routes/users';
 import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
@@ -28,7 +29,11 @@ export function AppSidebar() {
     // Solo es comodidad: la protección real está en el middleware de las rutas.
     const isAdmin = usePage().props.auth.user.role === 'admin';
     const items = isAdmin
-        ? [...mainNavItems, { title: 'Sedes', href: sites(), icon: MapPin }]
+        ? [
+              ...mainNavItems,
+              { title: 'Sedes', href: sites(), icon: MapPin },
+              { title: 'Usuarios', href: users(), icon: Users },
+          ]
         : mainNavItems;
 
     return (
