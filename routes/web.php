@@ -7,6 +7,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DemoLoginController;
 use App\Http\Controllers\DoctorController;
 use App\Http\Controllers\PatientController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\SiteController;
 use App\Http\Controllers\TimeBlockController;
@@ -39,6 +40,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('consultas', [ConsultationController::class, 'index'])->name('consultations.index');
         Route::post('consultas/{appointment}', [ConsultationController::class, 'finish'])->name('consultations.finish');
     });
+
+    Route::get('reports', [ReportController::class, 'index'])->middleware('role:admin,reception')->name('reports.index');
 
     Route::resource('patients', PatientController::class)->only(['index', 'show']);
     Route::resource('patients', PatientController::class)->only(['store', 'update'])->middleware('role:admin,reception');

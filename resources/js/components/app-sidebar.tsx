@@ -2,6 +2,7 @@ import { Link, usePage } from '@inertiajs/react';
 import {
     Calendar,
     CalendarOff,
+    ChartColumn,
     Clock,
     Contact,
     LayoutGrid,
@@ -26,6 +27,7 @@ import { index as agenda } from '@/routes/agenda';
 import { index as consultations } from '@/routes/consultations';
 import { index as doctors } from '@/routes/doctors';
 import { index as patients } from '@/routes/patients';
+import { index as reports } from '@/routes/reports';
 import { index as services } from '@/routes/services';
 import { index as sites } from '@/routes/sites';
 import { index as blocks } from '@/routes/time-blocks';
@@ -56,7 +58,14 @@ const doctorNavItems: NavItem[] = [
     { title: 'Pacientes', href: patients(), icon: Contact },
 ];
 
+const reportsItem: NavItem = {
+    title: 'Reportes',
+    href: reports(),
+    icon: ChartColumn,
+};
+
 const adminNavItems: NavItem[] = [
+    reportsItem,
     { title: 'Médicos', href: doctors(), icon: Stethoscope },
     { title: 'Bloqueos', href: blocks(), icon: CalendarOff },
     { title: 'Servicios', href: services(), icon: Clock },
@@ -85,7 +94,13 @@ export function AppSidebar() {
             <SidebarContent>
                 <NavMain
                     label="Menú"
-                    items={role === 'doctor' ? doctorNavItems : mainNavItems}
+                    items={
+                        role === 'doctor'
+                            ? doctorNavItems
+                            : role === 'reception'
+                              ? [...mainNavItems, reportsItem]
+                              : mainNavItems
+                    }
                 />
                 {isAdmin && (
                     <NavMain label="Administración" items={adminNavItems} />
