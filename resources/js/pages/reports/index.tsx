@@ -1,9 +1,9 @@
 import { Head, router, usePage } from '@inertiajs/react';
 import { Download, FileText } from 'lucide-react';
+import DatePicker from '@/components/date-picker';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
     Select,
@@ -150,15 +150,11 @@ export default function Reports({
                             <Label htmlFor={field}>
                                 {field === 'from' ? 'Desde' : 'Hasta'}
                             </Label>
-                            <Input
+                            <DatePicker
                                 id={field}
-                                type="date"
-                                className="w-40 bg-card"
+                                className="w-44"
                                 value={filters[field]}
-                                onChange={(e) =>
-                                    e.target.value &&
-                                    apply({ [field]: e.target.value })
-                                }
+                                onChange={(value) => apply({ [field]: value })}
                             />
                         </div>
                     ))}

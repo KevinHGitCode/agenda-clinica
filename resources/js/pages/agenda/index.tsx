@@ -9,9 +9,9 @@ import {
     TriangleAlert,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import DatePicker from '@/components/date-picker';
 import Heading from '@/components/heading';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
     Select,
     SelectContent,
@@ -157,14 +157,11 @@ export default function Agenda({
                         >
                             <ChevronRight />
                         </Button>
-                        <Input
-                            type="date"
-                            aria-label="Ir a la fecha"
-                            className="w-40 bg-card"
+                        <DatePicker
+                            label="Ir a la fecha"
+                            className="w-44"
                             value={date}
-                            onChange={(e) =>
-                                e.target.value && go(e.target.value)
-                            }
+                            onChange={go}
                         />
                         {siteId && date >= today && (
                             <Button onClick={() => setBooking({})}>

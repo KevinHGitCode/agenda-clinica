@@ -3,6 +3,7 @@ import { TriangleAlert } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import AppointmentController from '@/actions/App/Http/Controllers/AppointmentController';
+import DatePicker from '@/components/date-picker';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import {
@@ -182,12 +183,11 @@ export function BookingDialog({
                     />
                     <div className="grid content-start gap-2">
                         <Label htmlFor="date">Fecha</Label>
-                        <Input
+                        <DatePicker
                             id="date"
-                            type="date"
+                            className="w-full"
                             value={data.date}
-                            onChange={(e) => setData('date', e.target.value)}
-                            required
+                            onChange={(value) => setData('date', value)}
                         />
                         <InputError message={errors.date} />
                     </div>

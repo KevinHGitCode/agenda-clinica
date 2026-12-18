@@ -1,11 +1,12 @@
 import { Head, Link, router, useForm, usePoll } from '@inertiajs/react';
+import { useState } from 'react';
 import { toast } from 'sonner';
 import AppointmentController from '@/actions/App/Http/Controllers/AppointmentController';
 import ConsultationController from '@/actions/App/Http/Controllers/ConsultationController';
+import DatePicker from '@/components/date-picker';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { statuses } from '@/pages/agenda/types';
 import { index } from '@/routes/consultations';
 import { show } from '@/routes/patients';
@@ -71,8 +72,13 @@ export default function Consultations({
         router.get(
             index.url(),
             { date: day, ...(appointment && { appointment }) },
-            { preserveScroll: true },
+            { preserveScroll: true, preserveState: true },
         );
+
+    const [onlyPending, setOnlyPending] = useState(false);
+    const list = onlyPending
+        ? appointments.filter((a) => isPending(a.status))
+        : appointments;
 
     const waiting = appointments.filter((a) => a.status === 'arrived').length;
     const pending = appointments.filter((a) => isPending(a.status)).length;
@@ -96,48 +102,73 @@ export default function Consultations({
                                 Hoy
                             </Button>
                         )}
-                        <Input
-                            type="date"
-                            aria-label="Fecha"
-                            className="w-40 bg-card"
+                        <DatePicker
+                            label="Fecha"
+                            className="w-44"
                             value={date}
-                            onChange={(e) =>
-                                e.target.value && open(e.target.value)
-                            }
+                            onChange={(day) => open(day)}
                         />
                     </div>
                 </div>
 
                 <div className="grid items-start gap-4 lg:grid-cols-[22rem_1fr]">
-                    <ol className="divide-y overflow-hidden rounded-xl border bg-card">
-                        {appointments.length === 0 && (
-                            <li className="p-8 text-center text-muted-foreground">
-                                No hay pacientes para este día.
-                            </li>
-                        )}
-                        {appointments.map((a) => (
-                            <li key={a.id}>
-                                <button
-                                    type="button"
-                                    onClick={() => open(date, a.id)}
-                                    aria-current={current?.id === a.id}
-                                    className={`flex w-full cursor-pointer items-center gap-3 border-l-4 p-3 text-left hover:bg-accent aria-[current=true]:bg-accent ${next?.id === a.id ? 'border-l-primary' : 'border-l-transparent'}`}
+                    <div className="space-y-3">
+                        <div
+                            role="group"
+                            aria-label="Filtrar pacientes"
+                            className="flex gap-2"
+                        >
+                            {[false, true].map((value) => (
+                                <Button
+                                    key={String(value)}
+                                    size="sm"
+                                    variant={
+                                        onlyPending === value
+                                            ? 'default'
+                                            : 'outline'
+                                    }
+                                    aria-pressed={onlyPending === value}
+                                    onClick={() => setOnlyPending(value)}
                                 >
-                                    <b className="w-12 shrink-0">{a.time}</b>
-                                    <span className="min-w-0 flex-1">
-                                        <span className="block truncate font-medium">
-                                            {a.patient}
+                                    {value ? 'Pendientes' : 'Todos'}
+                                </Button>
+                            ))}
+                        </div>
+                        <ol className="divide-y overflow-hidden rounded-xl border bg-card">
+                            {list.length === 0 && (
+                                <li className="p-8 text-center text-muted-foreground">
+                                    {appointments.length === 0
+                                        ? 'No hay pacientes para este día.'
+                                        : 'No quedan pendientes.'}
+                                </li>
+                            )}
+                            {list.map((a) => (
+                                <li key={a.id}>
+                                    <button
+                                        type="button"
+                                        onClick={() => open(date, a.id)}
+                                        aria-current={current?.id === a.id}
+                                        className={`flex w-full cursor-pointer items-center gap-3 border-l-4 p-3 text-left hover:bg-accent aria-[current=true]:bg-accent ${next?.id === a.id ? 'border-l-primary' : 'border-l-transparent'}`}
+                                    >
+                                        <b className="w-12 shrink-0">
+                                            {a.time}
+                                        </b>
+                                        <span className="min-w-0 flex-1">
+                                            <span className="block truncate font-medium">
+                                                {a.patient}
+                                            </span>
+                                            <span className="block truncate text-sm text-muted-foreground">
+                                                {next?.id === a.id &&
+                                                    'Sigue · '}
+                                                {a.service}
+                                            </span>
                                         </span>
-                                        <span className="block truncate text-sm text-muted-foreground">
-                                            {next?.id === a.id && 'Sigue · '}
-                                            {a.service}
-                                        </span>
-                                    </span>
-                                    <StatusBadge status={a.status} />
-                                </button>
-                            </li>
-                        ))}
-                    </ol>
+                                        <StatusBadge status={a.status} />
+                                    </button>
+                                </li>
+                            ))}
+                        </ol>
+                    </div>
 
                     {current ? (
                         <Attention key={current.id} current={current} />
