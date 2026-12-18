@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\DoctorController;
+use App\Http\Controllers\PatientController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\SiteController;
 use App\Http\Controllers\UserController;
@@ -10,6 +11,11 @@ Route::inertia('/', 'welcome')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'dashboard')->name('dashboard');
+});
+
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::resource('patients', PatientController::class)->only(['index', 'show']);
+    Route::resource('patients', PatientController::class)->only(['store', 'update'])->middleware('role:admin,reception');
 });
 
 Route::middleware(['auth', 'verified', 'role:admin'])->group(function () {

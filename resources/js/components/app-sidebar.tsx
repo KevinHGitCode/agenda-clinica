@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { Clock, LayoutGrid, MapPin, Stethoscope, Users } from 'lucide-react';
+import { Clock, Contact, LayoutGrid, MapPin, Stethoscope, Users } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
 import { index as doctors } from '@/routes/doctors';
+import { index as patients } from '@/routes/patients';
 import { index as services } from '@/routes/services';
 import { index as sites } from '@/routes/sites';
 import { index as users } from '@/routes/users';
@@ -24,6 +25,11 @@ const mainNavItems: NavItem[] = [
         title: 'Inicio',
         href: dashboard(),
         icon: LayoutGrid,
+    },
+    {
+        title: 'Pacientes',
+        href: patients(),
+        icon: Contact,
     },
 ];
 
