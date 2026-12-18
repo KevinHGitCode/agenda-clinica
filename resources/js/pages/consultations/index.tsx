@@ -1,56 +1,22 @@
-import { Head, Link, router, useForm, usePoll } from '@inertiajs/react';
+import { Head, Link, router, usePoll } from '@inertiajs/react';
+import { History, Stethoscope, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import AppointmentController from '@/actions/App/Http/Controllers/AppointmentController';
-import ConsultationController from '@/actions/App/Http/Controllers/ConsultationController';
 import DatePicker from '@/components/date-picker';
 import Heading from '@/components/heading';
-import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { statuses } from '@/pages/agenda/types';
-import { index } from '@/routes/consultations';
-import { show } from '@/routes/patients';
-
-type Item = {
-    id: number;
-    patient_id: number;
-    patient: string;
-    service: string;
-    site: string;
-    time: string;
-    status: keyof typeof statuses;
-    can_be_seen: boolean;
-};
-
-type Current = Item & {
-    age: number | null;
-    document: string;
-    phone: string | null;
-    history: { id: number; body: string; date: string; service: string }[];
-};
+import { index, show as attend } from '@/routes/consultations';
+import { isPending, PatientHeader, StatusBadge } from './patient';
+import type { Detail, Item } from './patient';
 
 type Props = {
     date: string;
     today: string;
     appointments: Item[];
-    current: Current | null;
+    current: Detail | null;
 };
-
-const isPending = (status: Item['status']) =>
-    status === 'scheduled' || status === 'confirmed' || status === 'arrived';
-
-function StatusBadge({ status }: { status: Item['status'] }) {
-    const { label, icon: Icon, color } = statuses[status];
-
-    return (
-        <span
-            className={`flex items-center gap-1.5 rounded-full px-3 py-0.5 text-xs font-semibold ${color}`}
-        >
-            <Icon aria-hidden="true" className="size-3.5" />
-            {label}
-        </span>
-    );
-}
 
 export default function Consultations({
     date,
@@ -75,7 +41,7 @@ export default function Consultations({
             { preserveScroll: true, preserveState: true },
         );
 
-    const [onlyPending, setOnlyPending] = useState(false);
+    const [onlyPending, setOnlyPending] = useState(true);
     const list = onlyPending
         ? appointments.filter((a) => isPending(a.status))
         : appointments;
@@ -118,7 +84,7 @@ export default function Consultations({
                             aria-label="Filtrar pacientes"
                             className="flex gap-2"
                         >
-                            {[false, true].map((value) => (
+                            {[true, false].map((value) => (
                                 <Button
                                     key={String(value)}
                                     size="sm"
@@ -171,7 +137,7 @@ export default function Consultations({
                     </div>
 
                     {current ? (
-                        <Attention key={current.id} current={current} />
+                        <PatientCard key={current.id} current={current} />
                     ) : (
                         <div className="rounded-xl border bg-card p-8 text-center text-muted-foreground">
                             <p>Elige un paciente de la lista.</p>
@@ -191,105 +157,15 @@ export default function Consultations({
     );
 }
 
-function Attention({ current }: { current: Current }) {
-    const form = useForm({ body: '' });
+function PatientCard({ current }: { current: Detail }) {
     const open = isPending(current.status) && current.can_be_seen;
 
     return (
         <section
-            aria-label={`Atención de ${current.patient}`}
+            aria-label={`Ficha de ${current.patient}`}
             className="order-first space-y-4 rounded-xl border bg-card p-4 md:p-6 lg:order-none"
         >
-            <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                    <h2 className="text-lg font-semibold">{current.patient}</h2>
-                    <p className="text-sm text-muted-foreground">
-                        {current.document}
-                        {current.age !== null && ` · ${current.age} años`}
-                        {current.phone && ` · ${current.phone}`}
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                        {current.time} · {current.service} · {current.site}
-                    </p>
-                </div>
-                <StatusBadge status={current.status} />
-            </div>
-
-            <div>
-                <h3 className="mb-2 font-medium">Tus notas anteriores</h3>
-                {current.history.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">
-                        Aún no has escrito notas de este paciente.
-                    </p>
-                ) : (
-                    <ul className="max-h-56 space-y-2 overflow-y-auto">
-                        {current.history.map((note) => (
-                            <li
-                                key={note.id}
-                                className="rounded-lg bg-muted/60 p-3 text-sm"
-                            >
-                                <b>
-                                    {note.date} · {note.service}
-                                </b>
-                                <p className="break-words whitespace-pre-wrap">
-                                    {note.body}
-                                </p>
-                            </li>
-                        ))}
-                    </ul>
-                )}
-            </div>
-
-            {open && (
-                <form
-                    onSubmit={(e) => {
-                        e.preventDefault();
-                        form.post(
-                            ConsultationController.finish.url(current.id),
-                        );
-                    }}
-                    className="space-y-2"
-                >
-                    <label htmlFor="body" className="font-medium">
-                        Nota de hoy
-                    </label>
-                    <textarea
-                        id="body"
-                        rows={5}
-                        maxLength={5000}
-                        value={form.data.body}
-                        onChange={(e) => form.setData('body', e.target.value)}
-                        className="w-full rounded-md border border-input bg-transparent p-3 text-sm focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
-                    />
-                    <InputError message={form.errors.body} />
-                    <div className="flex flex-wrap gap-2">
-                        <Button disabled={form.processing}>
-                            Finalizar consulta
-                        </Button>
-                        <Button
-                            type="button"
-                            variant="outline"
-                            onClick={() =>
-                                router.patch(
-                                    AppointmentController.status.url(
-                                        current.id,
-                                    ),
-                                    { status: 'no_show' },
-                                    {
-                                        preserveScroll: true,
-                                        onError: (errors) =>
-                                            toast.error(
-                                                Object.values(errors)[0],
-                                            ),
-                                    },
-                                )
-                            }
-                        >
-                            No asistió
-                        </Button>
-                    </div>
-                </form>
-            )}
+            <PatientHeader current={current} />
 
             {isPending(current.status) && !current.can_be_seen && (
                 <p className="text-sm text-muted-foreground">
@@ -298,12 +174,40 @@ function Attention({ current }: { current: Current }) {
                 </p>
             )}
 
-            <Link
-                href={show(current.patient_id)}
-                className="inline-block text-sm text-primary underline"
-            >
-                Ver ficha completa
-            </Link>
+            <div className="flex flex-wrap gap-2">
+                <Button asChild variant={open ? 'default' : 'outline'}>
+                    <Link href={attend(current.id)}>
+                        {open ? (
+                            <>
+                                <Stethoscope /> Atender
+                            </>
+                        ) : (
+                            <>
+                                <History /> Ver historial
+                            </>
+                        )}
+                    </Link>
+                </Button>
+                {open && (
+                    <Button
+                        variant="outline"
+                        className={`${statuses.no_show.color} hover:brightness-95`}
+                        onClick={() =>
+                            router.patch(
+                                AppointmentController.status.url(current.id),
+                                { status: 'no_show' },
+                                {
+                                    preserveScroll: true,
+                                    onError: (errors) =>
+                                        toast.error(Object.values(errors)[0]),
+                                },
+                            )
+                        }
+                    >
+                        <TriangleAlert /> No asistió
+                    </Button>
+                )}
+            </div>
         </section>
     );
 }

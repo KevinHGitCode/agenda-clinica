@@ -37,23 +37,36 @@ class ConsultationController extends Controller
             'date' => $day->toDateString(),
             'today' => $now->toDateString(),
             'appointments' => $appointments->map(fn (Appointment $a) => $this->present($a))->values(),
-            'current' => $selected === null ? null : [
-                ...$this->present($selected),
-                'age' => $selected->patient->birth_date?->age,
-                'document' => $selected->patient->document_type.' '.$selected->patient->document_number,
-                'phone' => $selected->patient->phone,
-                // Solo las notas propias, igual que en la ficha.
-                'history' => ClinicalNote::with('appointment.service')
-                    ->where('doctor_id', $doctorId)
-                    ->whereRelation('appointment', 'patient_id', $selected->patient->getKey())
-                    ->latest()->latest('id')->limit(10)->get()
-                    ->map(fn (ClinicalNote $note) => [
-                        'id' => $note->getKey(),
-                        'body' => $note->getAttribute('body'),
-                        'date' => $note->appointment->starts_at->setTimezone($zone)->format('d/m/Y'),
-                        'service' => $note->appointment->service->name,
-                    ]),
-            ],
+            'current' => $selected === null ? null : $this->detail($selected),
+        ]);
+    }
+
+    /** La vista de atención: el paciente, sus consultas anteriores y la nota de hoy. */
+    public function show(Appointment $appointment): Response
+    {
+        Gate::authorize('addNote', $appointment);
+
+        $doctorId = $appointment->doctor_id;
+        $zone = config('app.clinic_timezone');
+
+        return Inertia::render('consultations/attend', [
+            'current' => $this->detail($appointment),
+            'date' => $appointment->starts_at->setTimezone($zone)->toDateString(),
+            // Se ve quién lo atendió y cuándo; las notas, solo las propias.
+            'history' => Appointment::with(['service', 'doctor.user', 'clinicalNotes' => fn ($q) => $q->where('doctor_id', $doctorId)->oldest()])
+                ->where('patient_id', $appointment->patient->getKey())
+                ->whereKeyNot($appointment->getKey())
+                ->whereNot('status', AppointmentStatus::Cancelled)
+                ->where(fn ($q) => $q->where('status', AppointmentStatus::Attended)
+                    ->orWhereHas('clinicalNotes', fn ($notes) => $notes->where('doctor_id', $doctorId)))
+                ->latest('starts_at')->limit(20)->get()
+                ->map(fn (Appointment $a) => [
+                    'id' => $a->getKey(),
+                    'date' => $a->starts_at->setTimezone($zone)->format('d/m/Y'),
+                    'service' => $a->service->name,
+                    'doctor' => $a->doctor->user->name,
+                    'notes' => $a->clinicalNotes->map(fn (ClinicalNote $note) => $note->getAttribute('body'))->values(),
+                ]),
         ]);
     }
 
@@ -97,6 +110,18 @@ class ConsultationController extends Controller
             'time' => $appointment->starts_at->setTimezone(config('app.clinic_timezone'))->format('H:i'),
             'status' => $appointment->status->value,
             'can_be_seen' => $appointment->canBeSeen(),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function detail(Appointment $appointment): array
+    {
+        return [
+            ...$this->present($appointment),
+            'age' => $appointment->patient->birth_date?->age,
+            'document' => $appointment->patient->document_type.' '.$appointment->patient->document_number,
+            'phone' => $appointment->patient->phone,
+            'email' => $appointment->patient->email,
         ];
     }
 }

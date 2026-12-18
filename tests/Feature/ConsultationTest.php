@@ -45,6 +45,34 @@ test('only the treating doctor uses the consultation module', function () {
         ->post(route('consultations.finish', $this->appointment))->assertForbidden();
 });
 
+test('time running out never marks a no show by itself', function () {
+    $this->travelTo('2027-01-07 15:00:00');
+
+    $this->actingAs($this->doctor)->get(route('consultations.index', ['date' => '2027-01-06']))
+        ->assertInertia(fn ($page) => $page->where('appointments.0.status', 'scheduled'));
+    expect($this->appointment->refresh()->status)->toBe(AppointmentStatus::Scheduled);
+});
+
+test('the attention view shows past visits with only the own notes', function () {
+    $patient = $this->appointment->patient_id;
+    $past = ['patient_id' => $patient, 'status' => AppointmentStatus::Attended, 'starts_at' => '2027-01-04 15:00', 'ends_at' => '2027-01-04 15:30'];
+    $own = Appointment::factory()->create([...$past, 'doctor_id' => $this->appointment->doctor_id]);
+    $foreign = Appointment::factory()->create([...$past, 'starts_at' => '2027-01-03 15:00', 'ends_at' => '2027-01-03 15:30']);
+    foreach ([[$own, 'mía'], [$foreign, 'ajena']] as [$visit, $body]) {
+        $note = $visit->clinicalNotes()->make(['body' => $body]);
+        $note->doctor()->associate($visit->doctor);
+        $note->save();
+    }
+
+    $this->actingAs($this->doctor)->get(route('consultations.show', $this->appointment))
+        ->assertInertia(fn ($page) => $page->component('consultations/attend')
+            ->has('history', 2)->where('history.0.notes', ['mía'])->where('history.1.notes', []));
+
+    foreach ([$foreign->doctor->user, $this->reception, User::factory()->admin()->create()] as $user) {
+        $this->actingAs($user)->get(route('consultations.show', $this->appointment))->assertForbidden();
+    }
+});
+
 test('doctors land on their queue and have no agenda', function () {
     $this->actingAs($this->doctor);
 
