@@ -167,7 +167,7 @@ function Attention({ current }: { current: Current }) {
     return (
         <section
             aria-label={`Atención de ${current.patient}`}
-            className="space-y-4 rounded-xl border bg-card p-4 md:p-6"
+            className="order-first space-y-4 rounded-xl border bg-card p-4 md:p-6 lg:order-none"
         >
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
