@@ -12,8 +12,11 @@ use App\Http\Controllers\SiteController;
 use App\Http\Controllers\TimeBlockController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
 
-Route::get('/', fn () => to_route(auth()->check() ? 'dashboard' : 'login'))->name('home');
+Route::get('/', fn () => auth()->check()
+    ? to_route('dashboard')
+    : Inertia::render('welcome', ['demo' => (bool) config('app.demo')]))->name('home');
 
 Route::post('demo-login/{role}', DemoLoginController::class)->middleware(['guest', 'throttle:20,1'])->name('demo.login');
 
