@@ -18,7 +18,7 @@ use Symfony\Component\HttpFoundation\Response as HttpResponse;
 /** Recepción solo saca el listado de citas; el resto es del administrador. */
 class ReportController extends Controller
 {
-    private const SCREEN_ROWS = 200;
+    private const PER_PAGE = 12;
 
     // shortcut: dompdf gasta unos 350 KB de memoria por fila; para PDF más largos habría que generarlos en cola.
     private const PDF_ROWS = 700;
@@ -32,6 +32,7 @@ class ReportController extends Controller
             'doctor' => ['nullable', 'integer'],
             'site' => ['nullable', 'integer'],
             'format' => ['nullable', Rule::in(['csv', 'pdf'])],
+            'page' => ['nullable', 'integer', 'min:1'],
         ]);
 
         $type = $input['type'] ?? 'appointments';
@@ -53,13 +54,17 @@ class ReportController extends Controller
         $report = (new Report($from, $to, $doctor, $site))->build($type);
         $period = $from->format('d/m/Y').' – '.$to->format('d/m/Y');
         $filename = "$type-{$from->toDateString()}-{$to->toDateString()}";
+        // La pantalla va por páginas; las descargas llevan todo.
+        $total = count($report['rows']);
+        $pages = max(1, (int) ceil($total / self::PER_PAGE));
+        $page = min((int) ($input['page'] ?? 1), $pages);
 
         return match ($input['format'] ?? null) {
             'csv' => $this->csv($report['columns'], $report['rows'], "$filename.csv"),
             'pdf' => $this->pdf($report, $period, "$filename.pdf"),
             default => Inertia::render('reports/index', [
                 'filters' => ['type' => $type, 'from' => $from->toDateString(), 'to' => $to->toDateString(), 'doctor' => $doctor, 'site' => $site],
-                'report' => [...$report, 'rows' => array_slice($report['rows'], 0, self::SCREEN_ROWS), 'total' => count($report['rows'])],
+                'report' => [...$report, 'rows' => array_slice($report['rows'], ($page - 1) * self::PER_PAGE, self::PER_PAGE), 'total' => $total, 'page' => $page, 'pages' => $pages],
                 'types' => $isAdmin ? Report::TYPES : ['appointments'],
                 'doctors' => Doctor::with('user')->get()->sortBy('user.name')->values()
                     ->map(fn (Doctor $d) => ['id' => $d->getKey(), 'name' => $d->user->name]),

@@ -45,6 +45,19 @@ test('each report computes its figures', function (string $type, array $stats) {
     'income' => ['income', ['$ 100.000', '2', '$ 50.000', '0']],
 ]);
 
+test('the table is paginated by twelve', function () {
+    $first = Appointment::firstOrFail();
+    foreach (range(1, 9) as $i) {
+        Appointment::factory()->create([...$first->only(['doctor_id', 'site_id', 'service_id', 'patient_id']), 'starts_at' => '2027-01-04 20:00', 'ends_at' => '2027-01-04 23:30', 'status' => AppointmentStatus::Attended]);
+    }
+    $this->actingAs(User::factory()->admin()->create());
+
+    foreach ([1 => 12, 2 => 1, 99 => 1] as $page => $rows) {
+        $this->get(route('reports.index', [...$this->range, 'page' => $page]))
+            ->assertInertia(fn ($p) => $p->where('report.rows', fn ($r) => count($r) === $rows)->where('report.total', 13)->where('report.pages', 2));
+    }
+});
+
 test('downloads work and neutralize spreadsheet formulas', function () {
     $this->actingAs(User::factory()->admin()->create());
 

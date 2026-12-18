@@ -29,6 +29,8 @@ type Props = {
         columns: string[];
         rows: (string | number)[][];
         total: number;
+        page: number;
+        pages: number;
         stats: { label: string; value: string }[];
         chart: {
             title: string;
@@ -45,6 +47,13 @@ const names: Record<Type, string> = {
     absences: 'Inasistencias',
     occupancy: 'Ocupación',
     income: 'Ingresos estimados',
+};
+
+const tableTitles: Record<Type, string> = {
+    appointments: 'Detalle de citas',
+    absences: 'Detalle por médico y servicio',
+    occupancy: 'Detalle por médico',
+    income: 'Detalle por servicio',
 };
 
 const notes: Partial<Record<Type, string>> = {
@@ -77,6 +86,13 @@ export default function Reports({
 
     const download = (format: string) =>
         index.url({ query: { ...query({}), format } });
+
+    const goTo = (page: number) =>
+        router.get(
+            index.url(),
+            { ...query({}), page },
+            { preserveState: true, preserveScroll: true },
+        );
 
     const max = Math.max(1, ...report.chart.bars.map((bar) => bar.value));
 
@@ -221,48 +237,74 @@ export default function Reports({
                             </ul>
                         </figure>
 
-                        <div className="overflow-x-auto rounded-xl border bg-card">
-                            <table className="w-full text-left text-sm">
-                                <thead>
-                                    <tr className="border-b">
-                                        {report.columns.map((column) => (
-                                            <th
-                                                key={column}
-                                                scope="col"
-                                                className="p-3 font-semibold whitespace-nowrap"
-                                            >
-                                                {column}
-                                            </th>
-                                        ))}
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y">
-                                    {report.rows.map((row, i) => (
-                                        <tr key={i}>
-                                            {row.map((value, n) => (
-                                                <td
-                                                    key={n}
-                                                    className="p-3 tabular-nums"
+                        <section className="rounded-xl border bg-card">
+                            <h2 className="border-b p-4 font-medium">
+                                {tableTitles[filters.type]}
+                            </h2>
+                            <div className="overflow-x-auto">
+                                <table className="w-full text-left text-sm">
+                                    <thead>
+                                        <tr className="border-b">
+                                            {report.columns.map((column) => (
+                                                <th
+                                                    key={column}
+                                                    scope="col"
+                                                    className="p-3 font-semibold whitespace-nowrap"
                                                 >
-                                                    {typeof value === 'number'
-                                                        ? value.toLocaleString(
-                                                              'es-CO',
-                                                          )
-                                                        : value}
-                                                </td>
+                                                    {column}
+                                                </th>
                                             ))}
                                         </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                        {report.total > report.rows.length && (
-                            <p className="text-sm text-muted-foreground">
-                                Se muestran {report.rows.length} de{' '}
-                                {report.total} filas. Descarga el CSV para
-                                verlas todas.
-                            </p>
-                        )}
+                                    </thead>
+                                    <tbody className="divide-y">
+                                        {report.rows.map((row, i) => (
+                                            <tr key={i}>
+                                                {row.map((value, n) => (
+                                                    <td
+                                                        key={n}
+                                                        className="p-3 tabular-nums"
+                                                    >
+                                                        {typeof value ===
+                                                        'number'
+                                                            ? value.toLocaleString(
+                                                                  'es-CO',
+                                                              )
+                                                            : value}
+                                                    </td>
+                                                ))}
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                            <nav
+                                aria-label="Páginas"
+                                className="flex flex-wrap items-center justify-between gap-2 border-t p-3 text-sm"
+                            >
+                                <span className="text-muted-foreground">
+                                    {report.total} filas · Página {report.page}{' '}
+                                    de {report.pages}
+                                </span>
+                                <div className="flex gap-2">
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        disabled={report.page <= 1}
+                                        onClick={() => goTo(report.page - 1)}
+                                    >
+                                        Anterior
+                                    </Button>
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        disabled={report.page >= report.pages}
+                                        onClick={() => goTo(report.page + 1)}
+                                    >
+                                        Siguiente
+                                    </Button>
+                                </div>
+                            </nav>
+                        </section>
                     </>
                 )}
             </div>
