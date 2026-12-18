@@ -1,4 +1,4 @@
-import { Head, router, usePage } from '@inertiajs/react';
+import { Head, router } from '@inertiajs/react';
 import {
     Calendar,
     Check,
@@ -54,7 +54,6 @@ export default function Agenda({
     columns,
     doctors,
 }: Props) {
-    const canManage = usePage().props.auth.user.role !== 'doctor';
     const [booking, setBooking] = useState<Booking | null>(null);
     const [selected, setSelected] = useState<Appointment | null>(null);
     const [doctorFilter, setDoctorFilter] = useState('all');
@@ -167,7 +166,7 @@ export default function Agenda({
                                 e.target.value && go(e.target.value)
                             }
                         />
-                        {canManage && siteId && date >= today && (
+                        {siteId && date >= today && (
                             <Button onClick={() => setBooking({})}>
                                 <Plus /> Nueva cita
                             </Button>
@@ -184,35 +183,29 @@ export default function Agenda({
                             options={sites.map((s) => [String(s.id), s.name])}
                         />
                     )}
-                    {canManage && (
-                        <>
-                            <Filter
-                                label="Profesional"
-                                value={doctorFilter}
-                                onChange={setDoctorFilter}
-                                options={[
-                                    ['all', 'Todos los profesionales'],
-                                    ...columns.map((c): [string, string] => [
-                                        String(c.id),
-                                        c.name,
-                                    ]),
-                                ]}
-                            />
-                            <Filter
-                                label="Especialidad"
-                                value={specialty}
-                                onChange={setSpecialty}
-                                options={[
-                                    ['all', 'Todas las especialidades'],
-                                    ...[
-                                        ...new Set(
-                                            columns.map((c) => c.specialty),
-                                        ),
-                                    ].map((s): [string, string] => [s, s]),
-                                ]}
-                            />
-                        </>
-                    )}
+                    <Filter
+                        label="Profesional"
+                        value={doctorFilter}
+                        onChange={setDoctorFilter}
+                        options={[
+                            ['all', 'Todos los profesionales'],
+                            ...columns.map((c): [string, string] => [
+                                String(c.id),
+                                c.name,
+                            ]),
+                        ]}
+                    />
+                    <Filter
+                        label="Especialidad"
+                        value={specialty}
+                        onChange={setSpecialty}
+                        options={[
+                            ['all', 'Todas las especialidades'],
+                            ...[
+                                ...new Set(columns.map((c) => c.specialty)),
+                            ].map((s): [string, string] => [s, s]),
+                        ]}
+                    />
                 </div>
 
                 <ul className="my-3 flex flex-wrap gap-2">
@@ -298,14 +291,13 @@ export default function Agenda({
                                                 <button
                                                     key={start}
                                                     type="button"
-                                                    disabled={!canManage}
                                                     onClick={() =>
                                                         setBooking({
                                                             doctorId: column.id,
                                                             start,
                                                         })
                                                     }
-                                                    className="absolute inset-x-1 rounded-lg border border-dashed border-primary/40 bg-primary/5 px-2 text-left text-xs text-primary enabled:cursor-pointer enabled:hover:bg-primary/10"
+                                                    className="absolute inset-x-1 cursor-pointer rounded-lg border border-dashed border-primary/40 bg-primary/5 px-2 text-left text-xs text-primary hover:bg-primary/10"
                                                     style={{
                                                         top:
                                                             (start - from) *
@@ -316,8 +308,7 @@ export default function Agenda({
                                                             4,
                                                     }}
                                                 >
-                                                    {canManage ? '+ ' : ''}
-                                                    Libre {time(start)}
+                                                    + Libre {time(start)}
                                                 </button>
                                             ))}
                                         {column.appointments.map((a) => {
@@ -391,7 +382,7 @@ export default function Agenda({
             {selected && (
                 <AppointmentDialog
                     appointment={selected}
-                    canManage={canManage}
+                    isToday={date === today}
                     started={
                         date < today ||
                         (date === today && selected.start <= clock)

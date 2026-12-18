@@ -29,7 +29,4 @@ test('the summary counts today and each role sees its own appointments', functio
         ->where('stats', ['today' => 2, 'unconfirmed' => 1, 'attended' => 1, 'noShows' => 1])
         ->where('nextId', $mine->id)
         ->where('appointments.1.time', '11:00'));
-
-    $this->actingAs($mine->doctor->user)->get(route('dashboard'))->assertInertia(fn ($page) => $page
-        ->has('appointments', 1)->where('stats.noShows', 0));
 });

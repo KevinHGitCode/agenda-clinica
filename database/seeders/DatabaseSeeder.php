@@ -116,6 +116,11 @@ class DatabaseSeeder extends Seeder
                                     default => AppointmentStatus::Attended,
                                 };
 
+                                // Cerca de la hora actual hay pacientes en sala.
+                                if ($status !== AppointmentStatus::Cancelled && $start->between(now()->subMinutes(30), now()->addMinutes(90))) {
+                                    $status = AppointmentStatus::Arrived;
+                                }
+
                                 $appointment = Appointment::forceCreate([
                                     'patient_id' => $patients[$count % $patients->count()]->id,
                                     'doctor_id' => $doctor->id,

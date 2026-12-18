@@ -6,7 +6,26 @@ enum AppointmentStatus: string
 {
     case Scheduled = 'scheduled';
     case Confirmed = 'confirmed';
+    /** "En sala": recepción confirmó que el paciente llegó. */
+    case Arrived = 'arrived';
     case Attended = 'attended';
     case NoShow = 'no_show';
     case Cancelled = 'cancelled';
+
+    /** Todavía esperan atención. */
+    public const PENDING = [self::Scheduled, self::Confirmed, self::Arrived];
+
+    /** @return list<self> Estados a los que se puede pasar desde este. */
+    public function next(): array
+    {
+        return match ($this) {
+            self::Scheduled => [self::Confirmed, self::Arrived, self::Attended, self::NoShow, self::Cancelled],
+            self::Confirmed => [self::Arrived, self::Attended, self::NoShow, self::Cancelled],
+            self::Arrived => [self::Confirmed, self::Attended, self::NoShow, self::Cancelled],
+            // Corregir un clic equivocado.
+            self::Attended => [self::NoShow],
+            self::NoShow => [self::Attended],
+            self::Cancelled => [],
+        };
+    }
 }

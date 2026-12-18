@@ -18,13 +18,13 @@ import type { Appointment } from './types';
 /** Lo que se ofrece aquí es comodidad: el servidor vuelve a validar. */
 export function AppointmentDialog({
     appointment,
-    canManage,
+    isToday,
     started,
     onReschedule,
     onClose,
 }: {
     appointment: Appointment;
-    canManage: boolean;
+    isToday: boolean;
     started: boolean;
     onReschedule: () => void;
     onClose: () => void;
@@ -32,7 +32,8 @@ export function AppointmentDialog({
     const [cancelling, setCancelling] = useState(false);
     const [reason, setReason] = useState('');
     const { status } = appointment;
-    const pending = status === 'scheduled' || status === 'confirmed';
+    const waiting = status === 'scheduled' || status === 'confirmed';
+    const pending = waiting || status === 'arrived';
 
     const change = (to: string) =>
         router.patch(
@@ -83,19 +84,25 @@ export function AppointmentDialog({
                     </form>
                 ) : (
                     <div className="flex flex-wrap gap-2">
-                        {canManage && status === 'scheduled' && (
+                        {status === 'scheduled' && (
                             <Button onClick={() => change('confirmed')}>
                                 Confirmar
                             </Button>
                         )}
-                        {started && status !== 'attended' && (
-                            <Button
-                                variant="outline"
-                                onClick={() => change('attended')}
-                            >
-                                Atendida
+                        {isToday && waiting && (
+                            <Button onClick={() => change('arrived')}>
+                                Confirmar llegada
                             </Button>
                         )}
+                        {(started || status === 'arrived') &&
+                            status !== 'attended' && (
+                                <Button
+                                    variant="outline"
+                                    onClick={() => change('attended')}
+                                >
+                                    Atendida
+                                </Button>
+                            )}
                         {started && status !== 'no_show' && (
                             <Button
                                 variant="outline"
@@ -104,14 +111,16 @@ export function AppointmentDialog({
                                 No asistió
                             </Button>
                         )}
-                        {canManage && pending && (
+                        {pending && (
                             <>
-                                <Button
-                                    variant="outline"
-                                    onClick={onReschedule}
-                                >
-                                    Reprogramar
-                                </Button>
+                                {waiting && (
+                                    <Button
+                                        variant="outline"
+                                        onClick={onReschedule}
+                                    >
+                                        Reprogramar
+                                    </Button>
+                                )}
                                 <Button
                                     variant="ghost"
                                     onClick={() => setCancelling(true)}

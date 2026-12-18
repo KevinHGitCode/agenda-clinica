@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AppointmentController;
 use App\Http\Controllers\ClinicalNoteController;
+use App\Http\Controllers\ConsultationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DemoLoginController;
 use App\Http\Controllers\DoctorController;
@@ -21,14 +22,19 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::get('agenda', [AppointmentController::class, 'index'])->name('agenda.index');
     Route::patch('agenda/{appointment}/status', [AppointmentController::class, 'status'])->name('agenda.status');
     Route::post('agenda/{appointment}/notes', [ClinicalNoteController::class, 'store'])->name('agenda.notes.store');
     Route::middleware('role:admin,reception')->group(function () {
+        Route::get('agenda', [AppointmentController::class, 'index'])->name('agenda.index');
         Route::get('agenda/slots', [AppointmentController::class, 'slots'])->name('agenda.slots');
         Route::get('agenda/patients', [AppointmentController::class, 'patients'])->name('agenda.patients');
         Route::post('agenda', [AppointmentController::class, 'store'])->name('agenda.store');
         Route::put('agenda/{appointment}', [AppointmentController::class, 'update'])->name('agenda.update');
+    });
+
+    Route::middleware('role:doctor')->group(function () {
+        Route::get('consultas', [ConsultationController::class, 'index'])->name('consultations.index');
+        Route::post('consultas/{appointment}', [ConsultationController::class, 'finish'])->name('consultations.finish');
     });
 
     Route::resource('patients', PatientController::class)->only(['index', 'show']);

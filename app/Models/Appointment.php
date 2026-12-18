@@ -32,6 +32,12 @@ class Appointment extends Model
         ];
     }
 
+    /** Se puede atender si ya es su hora o el paciente está en sala. */
+    public function canBeSeen(): bool
+    {
+        return in_array($this->status, [AppointmentStatus::Arrived, AppointmentStatus::Attended], true) || ! $this->starts_at->isFuture();
+    }
+
     /** @return BelongsTo<Patient, $this> */
     public function patient(): BelongsTo
     {

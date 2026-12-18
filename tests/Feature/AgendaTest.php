@@ -89,15 +89,13 @@ test('rescheduling ignores the appointment itself and cancelling frees the hour'
     $this->patch(route('agenda.status', $appointment), ['status' => 'confirmed'])->assertSessionHasErrors('status');
 });
 
-test('a doctor sees only their agenda and can only mark attendance', function () {
+test('a doctor can only mark attendance of their own appointments', function () {
     $this->actingAs($this->reception);
     $this->post(route('agenda.store'), $this->data);
     $mine = Appointment::sole();
     $other = Appointment::factory()->create(['site_id' => $this->site->id, 'starts_at' => '2027-01-04 13:00', 'ends_at' => '2027-01-04 13:30']);
     $this->actingAs($this->doctor->user);
 
-    $this->get(route('agenda.index'))->assertInertia(fn ($page) => $page
-        ->has('columns', 1)->has('columns.0.appointments', 1)->where('columns.0.appointments.0.start', 540));
     $this->post(route('agenda.store'), [...$this->data, 'time' => '10:00'])->assertForbidden();
     $this->getJson(route('agenda.patients'))->assertForbidden();
 

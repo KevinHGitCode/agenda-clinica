@@ -22,7 +22,7 @@ class ClinicalNoteController extends Controller
             ['body.required' => 'Escribe la nota.', 'body.max' => 'Usa máximo :max caracteres.'],
         );
 
-        if ($appointment->status === AppointmentStatus::Cancelled || $appointment->starts_at->isFuture()) {
+        if ($appointment->status === AppointmentStatus::Cancelled || ! $appointment->canBeSeen()) {
             throw ValidationException::withMessages(['body' => 'Solo se anotan citas que ya empezaron y no están canceladas.']);
         }
 

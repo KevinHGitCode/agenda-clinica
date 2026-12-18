@@ -23,6 +23,7 @@ import {
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
 import { index as agenda } from '@/routes/agenda';
+import { index as consultations } from '@/routes/consultations';
 import { index as doctors } from '@/routes/doctors';
 import { index as patients } from '@/routes/patients';
 import { index as services } from '@/routes/services';
@@ -49,6 +50,12 @@ const mainNavItems: NavItem[] = [
     },
 ];
 
+// El médico no administra la agenda: atiende su fila.
+const doctorNavItems: NavItem[] = [
+    { title: 'Consulta externa', href: consultations(), icon: Stethoscope },
+    { title: 'Pacientes', href: patients(), icon: Contact },
+];
+
 const adminNavItems: NavItem[] = [
     { title: 'Médicos', href: doctors(), icon: Stethoscope },
     { title: 'Bloqueos', href: blocks(), icon: CalendarOff },
@@ -59,7 +66,8 @@ const adminNavItems: NavItem[] = [
 
 export function AppSidebar() {
     // Solo es comodidad: la protección real está en el middleware de las rutas.
-    const isAdmin = usePage().props.auth.user.role === 'admin';
+    const { role } = usePage().props.auth.user;
+    const isAdmin = role === 'admin';
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>
@@ -75,7 +83,10 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain label="Menú" items={mainNavItems} />
+                <NavMain
+                    label="Menú"
+                    items={role === 'doctor' ? doctorNavItems : mainNavItems}
+                />
                 {isAdmin && (
                     <NavMain label="Administración" items={adminNavItems} />
                 )}

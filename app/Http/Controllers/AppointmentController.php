@@ -36,7 +36,6 @@ class AppointmentController extends Controller
 
         $doctors = Doctor::with(['user', 'services'])
             ->whereRelation('user', 'role', Role::Doctor->value)
-            ->when($user->role === Role::Doctor, fn ($q) => $q->where('user_id', $user->id))
             ->get()->sortBy('user.name')->values();
 
         $appointments = $site === null ? collect() : Appointment::with(['patient', 'service'])
@@ -168,20 +167,17 @@ class AppointmentController extends Controller
 
         Gate::authorize('setStatus', [$appointment, $to]);
 
-        $allowed = match ($appointment->status) {
-            AppointmentStatus::Scheduled => [AppointmentStatus::Confirmed, AppointmentStatus::Attended, AppointmentStatus::NoShow, AppointmentStatus::Cancelled],
-            AppointmentStatus::Confirmed => [AppointmentStatus::Attended, AppointmentStatus::NoShow, AppointmentStatus::Cancelled],
-            // Corregir un clic equivocado.
-            AppointmentStatus::Attended => [AppointmentStatus::NoShow],
-            AppointmentStatus::NoShow => [AppointmentStatus::Attended],
-            AppointmentStatus::Cancelled => [],
-        };
-
-        if (! in_array($to, $allowed, true)) {
+        if (! in_array($to, $appointment->status->next(), true)) {
             throw ValidationException::withMessages(['status' => 'Ese cambio de estado no está permitido.']);
         }
 
-        if (in_array($to, [AppointmentStatus::Attended, AppointmentStatus::NoShow], true) && $appointment->starts_at->isFuture()) {
+        $today = CarbonImmutable::now(config('app.clinic_timezone'))->toDateString();
+
+        if ($to === AppointmentStatus::Arrived && $appointment->starts_at->setTimezone(config('app.clinic_timezone'))->toDateString() !== $today) {
+            throw ValidationException::withMessages(['status' => 'La llegada se confirma el día de la cita.']);
+        }
+
+        if (in_array($to, [AppointmentStatus::Attended, AppointmentStatus::NoShow], true) && ! $appointment->canBeSeen()) {
             throw ValidationException::withMessages(['status' => 'La cita todavía no ha empezado.']);
         }
 

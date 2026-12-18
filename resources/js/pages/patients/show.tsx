@@ -13,6 +13,7 @@ import type { Patient } from './patient-dialog';
 const statuses = {
     scheduled: ['Programada', 'bg-blue-100 text-blue-900'],
     confirmed: ['Confirmada', 'bg-teal-100 text-teal-900'],
+    arrived: ['En sala', 'bg-purple-100 text-purple-900'],
     attended: ['Atendida', 'bg-green-100 text-green-900'],
     no_show: ['No asistió', 'bg-amber-100 text-amber-900'],
     cancelled: ['Cancelada', 'bg-gray-100 text-gray-600 line-through'],
