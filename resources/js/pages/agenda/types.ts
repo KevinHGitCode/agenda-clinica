@@ -1,4 +1,4 @@
-import { CheckCheck, CircleCheck, Clock, UserX } from 'lucide-react';
+import { Check, Clock, TriangleAlert } from 'lucide-react';
 
 /** Las cancelled no llegan a la agenda. Las horas son minutos desde medianoche. */
 export const statuses = {
@@ -9,17 +9,17 @@ export const statuses = {
     },
     confirmed: {
         label: 'Confirmada',
-        icon: CheckCheck,
+        icon: Check,
         color: 'bg-[#a9d9d3] text-[#0b3f3a]',
     },
     attended: {
         label: 'Atendida',
-        icon: CircleCheck,
+        icon: Check,
         color: 'bg-[#b9deb9] text-[#14432a]',
     },
     no_show: {
         label: 'No asistió',
-        icon: UserX,
+        icon: TriangleAlert,
         color: 'bg-[#f5d597] text-[#5a3803]',
     },
 };

@@ -1,6 +1,14 @@
 import { Head, router, usePage } from '@inertiajs/react';
-import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
-import { useState } from 'react';
+import {
+    Calendar,
+    Check,
+    ChevronLeft,
+    ChevronRight,
+    Clock,
+    Plus,
+    TriangleAlert,
+} from 'lucide-react';
+import { useEffect, useState } from 'react';
 import Heading from '@/components/heading';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -52,6 +60,21 @@ export default function Agenda({
     const [doctorFilter, setDoctorFilter] = useState('all');
     const [specialty, setSpecialty] = useState('all');
 
+    // La hora la manda el servidor; aquí solo avanza mientras la página sigue abierta.
+    const [elapsed, setElapsed] = useState(0);
+
+    useEffect(() => {
+        const start = Date.now();
+        const id = setInterval(
+            () => setElapsed(Math.floor((Date.now() - start) / 60000)),
+            15000,
+        );
+
+        return () => clearInterval(id);
+    }, [now]);
+
+    const clock = now + elapsed;
+
     const visible = columns.filter(
         (c) =>
             (doctorFilter === 'all' || String(c.id) === doctorFilter) &&
@@ -62,8 +85,15 @@ export default function Agenda({
         ...c.windows,
         ...c.appointments.map((a) => [a.start, a.end]),
     ]);
-    const from = Math.floor(Math.min(...ranges.map((r) => r[0])) / 60) * 60;
-    const to = Math.ceil(Math.max(...ranges.map((r) => r[1])) / 60) * 60;
+    // Hoy la rejilla se estira hasta la hora actual (entre 6:00 y 21:00) para mostrar la línea.
+    const current =
+        date === today && clock >= 360 && clock <= 1260 ? clock : null;
+    const points = [
+        ...ranges.flatMap((r) => [r[0], r[1]]),
+        ...(current === null ? [] : [current]),
+    ];
+    const from = Math.floor(Math.min(...points) / 60) * 60;
+    const to = Math.ceil((Math.max(...points) + 1) / 60) * 60;
 
     const go = (day: string, site = siteId) =>
         router.get(
@@ -73,12 +103,20 @@ export default function Agenda({
         );
 
     const kpis = [
-        ['Citas', all.length],
-        ['Atendidas', all.filter((a) => a.status === 'attended').length],
-        ['Confirmadas', all.filter((a) => a.status === 'confirmed').length],
-        ['Libres', visible.flatMap((c) => c.gaps).length],
-        ['Ausentes', all.filter((a) => a.status === 'no_show').length],
-    ];
+        ['Citas', Calendar, all.length],
+        ['Atendidas', Check, all.filter((a) => a.status === 'attended').length],
+        [
+            'Confirmadas',
+            Check,
+            all.filter((a) => a.status === 'confirmed').length,
+        ],
+        ['Libres', Clock, visible.flatMap((c) => c.gaps).length],
+        [
+            'Ausentes',
+            TriangleAlert,
+            all.filter((a) => a.status === 'no_show').length,
+        ],
+    ] as const;
 
     const title = new Intl.DateTimeFormat('es-CO', {
         timeZone: 'UTC',
@@ -178,11 +216,15 @@ export default function Agenda({
                 </div>
 
                 <ul className="my-3 flex flex-wrap gap-2">
-                    {kpis.map(([label, value]) => (
+                    {kpis.map(([label, Icon, value]) => (
                         <li
                             key={label}
                             className="flex items-center gap-1.5 rounded-full border bg-card px-3 py-0.5 text-sm text-muted-foreground"
                         >
+                            <Icon
+                                aria-hidden="true"
+                                className="size-4 text-primary"
+                            />
                             <b className="text-foreground">{value}</b>
                             {label}
                         </li>
@@ -198,8 +240,18 @@ export default function Agenda({
                         <div className="flex min-w-fit gap-2">
                             <div
                                 aria-hidden="true"
-                                className="w-12 shrink-0 pt-12 text-xs text-muted-foreground"
+                                className="relative w-12 shrink-0 pt-12 text-xs text-muted-foreground"
                             >
+                                {current !== null && (
+                                    <span
+                                        className="absolute right-0 z-10 -translate-y-1/2 rounded bg-card px-1 font-semibold text-[#d4625a]"
+                                        style={{
+                                            top: 48 + (current - from) * PX,
+                                        }}
+                                    >
+                                        {time(current)}
+                                    </span>
+                                )}
                                 {Array.from(
                                     { length: (to - from) / 60 },
                                     (_, i) => (
@@ -231,17 +283,15 @@ export default function Agenda({
                                         className="relative rounded-lg bg-muted/50"
                                         style={{ height: (to - from) * PX }}
                                     >
-                                        {date === today &&
-                                            now >= from &&
-                                            now <= to && (
-                                                <div
-                                                    aria-hidden="true"
-                                                    className="absolute inset-x-0 h-px bg-[#e8837a]"
-                                                    style={{
-                                                        top: (now - from) * PX,
-                                                    }}
-                                                />
-                                            )}
+                                        {current !== null && (
+                                            <div
+                                                aria-hidden="true"
+                                                className="pointer-events-none absolute -inset-x-1 z-[5] h-px bg-[#e8837a] before:absolute before:-top-[3px] before:left-0 before:size-[7px] before:rounded-full before:bg-[#e8837a]"
+                                                style={{
+                                                    top: (current - from) * PX,
+                                                }}
+                                            />
+                                        )}
                                         {column.gaps
                                             .filter(([a, b]) => b - a >= 15)
                                             .map(([start, end]) => (
@@ -255,7 +305,7 @@ export default function Agenda({
                                                             start,
                                                         })
                                                     }
-                                                    className="absolute inset-x-1 z-10 rounded-lg border border-dashed border-primary/40 bg-primary/5 px-2 text-left text-xs text-primary enabled:cursor-pointer enabled:hover:bg-primary/10"
+                                                    className="absolute inset-x-1 rounded-lg border border-dashed border-primary/40 bg-primary/5 px-2 text-left text-xs text-primary enabled:cursor-pointer enabled:hover:bg-primary/10"
                                                     style={{
                                                         top:
                                                             (start - from) *
@@ -316,6 +366,26 @@ export default function Agenda({
                         </div>
                     </div>
                 )}
+
+                <ul
+                    aria-label="Significado de los colores"
+                    className="mt-3 flex flex-wrap gap-2"
+                >
+                    {Object.values(statuses).map(
+                        ({ label, icon: Icon, color }) => (
+                            <li
+                                key={label}
+                                className={`flex items-center gap-1.5 rounded-full px-3 py-0.5 text-xs font-semibold ${color}`}
+                            >
+                                <Icon aria-hidden="true" className="size-3.5" />
+                                {label}
+                            </li>
+                        ),
+                    )}
+                    <li className="flex items-center gap-1.5 rounded-full border border-dashed border-primary/40 px-3 py-0.5 text-xs font-semibold text-primary">
+                        Libre
+                    </li>
+                </ul>
             </div>
 
             {selected && (
@@ -324,7 +394,7 @@ export default function Agenda({
                     canManage={canManage}
                     started={
                         date < today ||
-                        (date === today && selected.start <= now)
+                        (date === today && selected.start <= clock)
                     }
                     onReschedule={() => {
                         setBooking({ appointment: selected });
