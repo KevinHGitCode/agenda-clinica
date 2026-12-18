@@ -10,19 +10,15 @@ import {
     Stethoscope,
     Users,
 } from 'lucide-react';
-import AppLogo from '@/components/app-logo';
 import { NavAdmin } from '@/components/nav-admin';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
+import { SidebarBrand } from '@/components/sidebar-brand';
 import {
     Sidebar,
     SidebarContent,
     SidebarFooter,
     SidebarHeader,
-    SidebarMenu,
-    SidebarMenuButton,
-    SidebarMenuItem,
-    SidebarTrigger,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
 import { index as agenda } from '@/routes/agenda';
@@ -81,17 +77,8 @@ export function AppSidebar() {
     const isAdmin = role === 'admin';
     return (
         <Sidebar collapsible="icon" variant="inset">
-            <SidebarHeader className="flex-row items-center group-data-[collapsible=icon]:flex-col">
-                <SidebarMenu className="min-w-0 flex-1">
-                    <SidebarMenuItem>
-                        <SidebarMenuButton size="lg" asChild>
-                            <Link href={dashboard()} prefetch>
-                                <AppLogo />
-                            </Link>
-                        </SidebarMenuButton>
-                    </SidebarMenuItem>
-                </SidebarMenu>
-                <SidebarTrigger className="shrink-0 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground" />
+            <SidebarHeader>
+                <SidebarBrand />
             </SidebarHeader>
 
             <SidebarContent>
