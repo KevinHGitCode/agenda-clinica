@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { Clock, Contact, LayoutGrid, MapPin, Stethoscope, Users } from 'lucide-react';
+import { CalendarOff, Clock, Contact, LayoutGrid, MapPin, Stethoscope, Users } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -17,6 +17,7 @@ import { index as doctors } from '@/routes/doctors';
 import { index as patients } from '@/routes/patients';
 import { index as services } from '@/routes/services';
 import { index as sites } from '@/routes/sites';
+import { index as blocks } from '@/routes/time-blocks';
 import { index as users } from '@/routes/users';
 import type { NavItem } from '@/types';
 
@@ -40,6 +41,7 @@ export function AppSidebar() {
         ? [
               ...mainNavItems,
               { title: 'Médicos', href: doctors(), icon: Stethoscope },
+              { title: 'Bloqueos', href: blocks(), icon: CalendarOff },
               { title: 'Servicios', href: services(), icon: Clock },
               { title: 'Sedes', href: sites(), icon: MapPin },
               { title: 'Usuarios', href: users(), icon: Users },

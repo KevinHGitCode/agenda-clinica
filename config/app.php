@@ -67,6 +67,9 @@ return [
 
     'timezone' => 'UTC',
 
+    // Hora local de las sedes: las fechas se guardan en UTC y se escriben en esta zona.
+    'clinic_timezone' => 'America/Bogota',
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration
