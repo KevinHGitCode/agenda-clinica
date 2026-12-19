@@ -87,9 +87,13 @@ export default function Welcome({ demo }: { demo: boolean }) {
                     <span className="flex gap-2">
                         <Button variant="ghost" asChild>
                             <Link href={contact()}>
-                                Obtener
-                                <span className="max-sm:sr-only">
-                                    el sistema
+                                {/* Un solo hijo: el gap del botón separaría las palabras. */}
+                                <span>
+                                    Obtener
+                                    <span className="max-sm:sr-only">
+                                        {' '}
+                                        el sistema
+                                    </span>
                                 </span>
                             </Link>
                         </Button>
@@ -115,14 +119,21 @@ export default function Welcome({ demo }: { demo: boolean }) {
                                 </Link>
                             </Button>
                         </div>
-                        {/* Fondo blanco: en claro se funde con la página; en oscuro va sobre una tarjeta. */}
-                        <img
-                            src="/images/consultorio.webp"
-                            alt="La recepcionista de Amis en su escritorio, con un médico al fondo"
-                            width={1200}
-                            height={923}
-                            className="order-first mx-auto w-full mix-blend-multiply md:order-none dark:rounded-3xl dark:bg-white dark:p-3 dark:mix-blend-normal"
-                        />
+                        {/* Claro: el blanco se multiplica con la página. Oscuro: versión con bordes desvanecidos. */}
+                        {[
+                            ['consultorio', 'mix-blend-multiply dark:hidden'],
+                            ['consultorio-oscuro', 'hidden dark:block'],
+                        ].map(([file, mode]) => (
+                            <img
+                                key={file}
+                                src={`/images/${file}.webp`}
+                                alt="La recepcionista de Amis en su escritorio, con un médico al fondo"
+                                width={1200}
+                                height={923}
+                                loading="lazy"
+                                className={`order-first mx-auto w-full md:order-none ${mode}`}
+                            />
+                        ))}
                     </section>
 
                     <section className="space-y-4">
