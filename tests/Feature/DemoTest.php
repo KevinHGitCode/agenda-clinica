@@ -3,6 +3,7 @@
 use App\Enums\AppointmentStatus;
 use App\Enums\Role;
 use App\Models\Appointment;
+use App\Models\ClinicalNote;
 use App\Models\Doctor;
 use App\Models\Patient;
 use App\Models\Service;
@@ -50,4 +51,27 @@ test('one click demo access only works when enabled', function (Role $role) {
 test('only demo accounts get a portrait', function () {
     expect(User::factory()->make(['email' => 'perez@ejemplo.test'])->avatar)->toBe('/images/avatars/perez.jpg')
         ->and(User::factory()->make(['email' => 'perez@example.com'])->avatar)->toBeNull();
+});
+
+test('the public demo can be seeded in production, with stories that advance', function () {
+    app()->detectEnvironment(fn () => 'production');
+    config(['app.demo' => true]);
+    $this->artisan('db:seed', ['--force' => true])->assertSuccessful();
+
+    $note = ClinicalNote::with('appointment')->oldest()->oldest('id')->first();
+    $story = ClinicalNote::where('doctor_id', $note->doctor_id)
+        ->whereRelation('appointment', 'patient_id', $note->appointment->patient_id)
+        ->oldest()->pluck('body');
+
+    expect($story->first())->toStartWith('## ')
+        ->and($story->unique()->count())->toBeGreaterThan(1)
+        ->and($note->created_at->equalTo($note->appointment->ends_at))->toBeTrue();
+});
+
+test('nothing is wiped outside the public demo', function () {
+    config(['app.demo' => false]);
+    $user = User::factory()->create();
+
+    $this->artisan('demo:reset')->assertFailed();
+    expect($user->fresh())->not->toBeNull();
 });
