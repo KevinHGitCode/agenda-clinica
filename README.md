@@ -84,6 +84,10 @@ Abre `http://localhost:8000` y entra con **Probar la demo**. Las pruebas corren 
 
 Para publicarlo en un servidor, sigue [DEPLOY.md](DEPLOY.md).
 
+## Licencia
+
+Código bajo [PolyForm Noncommercial 1.0.0](LICENSE): puedes leerlo, probarlo y aprender de él, pero **no usarlo con fines comerciales** sin mi permiso. Los logos, ilustraciones y retratos no están cubiertos por esa licencia; no los reutilices.
+
 ## ¿Lo quieres para tu consultorio?
 
 El sistema está a la venta y lo puedo adaptar a tu forma de trabajar. Escríbeme desde mi perfil de GitHub: [@KevinHGitCode](https://github.com/KevinHGitCode).
