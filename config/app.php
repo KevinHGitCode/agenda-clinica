@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Laravel'),
+    'name' => env('APP_NAME', 'Amis'),
 
     /*
     |--------------------------------------------------------------------------
@@ -67,6 +67,12 @@ return [
 
     'timezone' => 'UTC',
 
+    // Demo pública: muestra los botones de entrada de un clic. Nunca con datos reales.
+    'demo' => (bool) env('APP_DEMO', false),
+
+    // Hora local de las sedes: las fechas se guardan en UTC y se escriben en esta zona.
+    'clinic_timezone' => 'America/Bogota',
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration
@@ -78,7 +84,7 @@ return [
     |
     */
 
-    'locale' => env('APP_LOCALE', 'en'),
+    'locale' => env('APP_LOCALE', 'es'),
 
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 

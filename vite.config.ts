@@ -12,9 +12,9 @@ export default defineConfig({
             input: ['resources/css/app.css', 'resources/js/app.tsx'],
             refresh: true,
             fonts: [
-                bunny('Instrument Sans', {
-                    weights: [400, 500, 600],
-                }),
+                bunny('Figtree', { weights: [400, 500, 600, 700] }),
+                bunny('Plus Jakarta Sans', { weights: [600, 700] }),
+                bunny('Dancing Script', { weights: [400, 700] }),
             ],
         }),
         inertia(),
@@ -64,6 +64,11 @@ export default defineConfig({
             'composer.json',
             'resources/js/components/ui/*',
             'resources/views/mail/*',
+            'public/**',
+            'docs/**',
+            'resources/js/actions/**',
+            'resources/js/routes/**',
+            'resources/js/wayfinder/**',
         ],
         sortTailwindcss: {
             functions: ['clsx', 'cn', 'cva'],

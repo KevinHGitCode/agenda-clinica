@@ -1,63 +1,101 @@
-import { Link } from '@inertiajs/react';
-import { BookOpen, FolderGit2, LayoutGrid } from 'lucide-react';
-import AppLogo from '@/components/app-logo';
-import { NavFooter } from '@/components/nav-footer';
+import { usePage } from '@inertiajs/react';
+import {
+    Calendar,
+    CalendarOff,
+    ChartColumn,
+    Clock,
+    Contact,
+    LayoutGrid,
+    MapPin,
+    Stethoscope,
+    Users,
+} from 'lucide-react';
+import { NavAdmin } from '@/components/nav-admin';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
+import { SidebarBrand } from '@/components/sidebar-brand';
 import {
     Sidebar,
     SidebarContent,
     SidebarFooter,
     SidebarHeader,
-    SidebarMenu,
-    SidebarMenuButton,
-    SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
+import { index as agenda } from '@/routes/agenda';
+import { index as consultations } from '@/routes/consultations';
+import { index as doctors } from '@/routes/doctors';
+import { index as patients } from '@/routes/patients';
+import { index as reports } from '@/routes/reports';
+import { index as services } from '@/routes/services';
+import { index as sites } from '@/routes/sites';
+import { index as blocks } from '@/routes/time-blocks';
+import { index as users } from '@/routes/users';
 import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
     {
-        title: 'Dashboard',
+        title: 'Inicio',
         href: dashboard(),
         icon: LayoutGrid,
     },
+    {
+        title: 'Agenda',
+        href: agenda(),
+        icon: Calendar,
+    },
+    {
+        title: 'Pacientes',
+        href: patients(),
+        icon: Contact,
+    },
 ];
 
-const footerNavItems: NavItem[] = [
-    {
-        title: 'Repository',
-        href: 'https://github.com/laravel/react-starter-kit',
-        icon: FolderGit2,
-    },
-    {
-        title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits#react',
-        icon: BookOpen,
-    },
+// El médico no administra la agenda: atiende su fila.
+const doctorNavItems: NavItem[] = [
+    { title: 'Consulta externa', href: consultations(), icon: Stethoscope },
+    { title: 'Pacientes', href: patients(), icon: Contact },
+];
+
+const reportsItem: NavItem = {
+    title: 'Reportes',
+    href: reports(),
+    icon: ChartColumn,
+};
+
+const adminNavItems: NavItem[] = [
+    reportsItem,
+    { title: 'Médicos', href: doctors(), icon: Stethoscope },
+    { title: 'Bloqueos', href: blocks(), icon: CalendarOff },
+    { title: 'Servicios', href: services(), icon: Clock },
+    { title: 'Sedes', href: sites(), icon: MapPin },
+    { title: 'Usuarios', href: users(), icon: Users },
 ];
 
 export function AppSidebar() {
+    // Solo es comodidad: la protección real está en el middleware de las rutas.
+    const { role } = usePage().props.auth.user;
+    const isAdmin = role === 'admin';
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>
-                <SidebarMenu>
-                    <SidebarMenuItem>
-                        <SidebarMenuButton size="lg" asChild>
-                            <Link href={dashboard()} prefetch>
-                                <AppLogo />
-                            </Link>
-                        </SidebarMenuButton>
-                    </SidebarMenuItem>
-                </SidebarMenu>
+                <SidebarBrand />
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={mainNavItems} />
+                <NavMain
+                    label="Menú"
+                    items={
+                        role === 'doctor'
+                            ? doctorNavItems
+                            : role === 'reception'
+                              ? [...mainNavItems, reportsItem]
+                              : mainNavItems
+                    }
+                />
+                {isAdmin && <NavAdmin items={adminNavItems} />}
             </SidebarContent>
 
             <SidebarFooter>
-                <NavFooter items={footerNavItems} className="mt-auto" />
                 <NavUser />
             </SidebarFooter>
         </Sidebar>

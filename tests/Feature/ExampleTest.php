@@ -1,18 +1,11 @@
 <?php
 
-namespace Tests\Feature;
+use App\Models\User;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\TestCase;
+test('guests see the landing page and members skip it', function () {
+    $response = $this->get(route('home'));
 
-class ExampleTest extends TestCase
-{
-    use RefreshDatabase;
+    $response->assertInertia(fn ($page) => $page->component('welcome'));
 
-    public function test_returns_a_successful_response()
-    {
-        $response = $this->get(route('home'));
-
-        $response->assertOk();
-    }
-}
+    $this->actingAs(User::factory()->create())->get(route('home'))->assertRedirect(route('dashboard'));
+});
