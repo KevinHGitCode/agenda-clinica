@@ -64,6 +64,11 @@ export default defineConfig({
             'composer.json',
             'resources/js/components/ui/*',
             'resources/views/mail/*',
+            'public/**',
+            'docs/**',
+            'resources/js/actions/**',
+            'resources/js/routes/**',
+            'resources/js/wayfinder/**',
         ],
         sortTailwindcss: {
             functions: ['clsx', 'cn', 'cva'],

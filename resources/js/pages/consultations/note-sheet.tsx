@@ -24,6 +24,7 @@ import { draft as saveDraft } from '@/routes/consultations';
 
 // Los mismos que rechaza el servidor: ClinicalNote::UNSUPPORTED.
 const UNSUPPORTED =
+    // eslint-disable-next-line no-control-regex -- filtra justamente los caracteres de control
     /[\x00-\x08\x0B\x0C\x0E-\x1F\x7F-\x9F\u200B\u200C\u200E\u200F\u2028-\u202E\u2060-\u2064\u2066-\u2069\uE000-\uF8FF\uFEFF\uFFF9-\uFFFB\uFFFD\u{F0000}-\u{10FFFF}\p{Cs}]/gu;
 const LIMIT = 5000;
 export type Draft = { body: string; saved_at: string | null };
